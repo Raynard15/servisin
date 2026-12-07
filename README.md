@@ -60,7 +60,9 @@ Servisin adalah fondasi aplikasi POS bengkel untuk pencatatan jasa servis, spare
    php artisan serve
    ```
 
-9. Buka alamat yang ditampilkan di terminal, biasanya `http://127.0.0.1:8000`.
+9. Buka alamat yang ditampilkan di terminal, biasanya `http://127.0.0.1:8000`. Halaman awal akan mengarahkan ke form login.
+
+Untuk masuk setelah data seeder dibuat, gunakan `admin@servisin.test` atau `kasir@servisin.test` dengan password `password`. Route dashboard dibatasi berdasarkan role. Akun mekanik dapat dipakai setelah tersedia user dengan role `mekanik`.
 
 ### Alternatif: import SQL lewat phpMyAdmin
 
