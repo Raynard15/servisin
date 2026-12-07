@@ -64,6 +64,8 @@ Servisin adalah fondasi aplikasi POS bengkel untuk pencatatan jasa servis, spare
 
 Untuk masuk setelah data seeder dibuat, gunakan `admin@servisin.test` atau `kasir@servisin.test` dengan password `password`. Route dashboard dibatasi berdasarkan role. Akun mekanik dapat dipakai setelah tersedia user dengan role `mekanik`.
 
+Admin dapat membuka menu **Mekanik**, **Kendaraan**, dan **Katalog** untuk melihat, menambah, atau mengubah data master. Penghapusan data belum disediakan agar data yang mungkin sudah dipakai work order tidak terhapus tanpa sengaja.
+
 ### Alternatif: import SQL lewat phpMyAdmin
 
 Jika ingin menyiapkan database melalui SQL, buat database `servisin`, pilih database tersebut di phpMyAdmin, buka tab **Import**, lalu pilih file `database/servisin.sql` dan klik **Import/Go**. File ini membuat skema dan data demo sekaligus, serta menandai migrasi yang sudah dibuat.

@@ -15,6 +15,13 @@
 <body>
 <header>
     <strong>{{ config('app.name') }}</strong>
+    @if (auth()->user()->role === 'admin')
+        <nav style="display:flex;gap:14px;margin-left:auto;margin-right:12px">
+            <a href="{{ route('admin.mechanics.index') }}">Mekanik</a>
+            <a href="{{ route('admin.vehicles.index') }}">Kendaraan</a>
+            <a href="{{ route('admin.catalog-items.index') }}">Katalog</a>
+        </nav>
+    @endif
     <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Keluar</button></form>
 </header>
 <main>
