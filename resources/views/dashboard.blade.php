@@ -15,6 +15,9 @@
 <body>
 <header>
     <strong>{{ config('app.name') }}</strong>
+    @if (in_array(auth()->user()->role, ['admin', 'kasir']))
+        <nav style="margin-left:auto"><a href="{{ route('work-orders.index') }}">Work Order</a></nav>
+    @endif
     @if (auth()->user()->role === 'admin')
         <nav style="display:flex;gap:14px;margin-left:auto;margin-right:12px">
             <a href="{{ route('admin.mechanics.index') }}">Mekanik</a>

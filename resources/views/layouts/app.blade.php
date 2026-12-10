@@ -21,6 +21,9 @@
 <header><div class="topbar">
     <strong><a href="{{ route(auth()->user()->role.'.dashboard') }}">{{ config('app.name') }}</a></strong>
     <nav>
+        @if (in_array(auth()->user()->role, ['admin', 'kasir']))
+            <a href="{{ route('work-orders.index') }}">Work Order</a>
+        @endif
         @if (auth()->user()->role === 'admin')
             <a href="{{ route('admin.mechanics.index') }}">Mekanik</a>
             <a href="{{ route('admin.vehicles.index') }}">Kendaraan</a>
