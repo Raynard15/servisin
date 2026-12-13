@@ -7,7 +7,8 @@
     <label for="vehicle_id">Kendaraan</label>
     <select id="vehicle_id" name="vehicle_id" required><option value="">Pilih kendaraan</option>@foreach ($vehicles as $vehicle)<option value="{{ $vehicle->id }}" @selected((string) old('vehicle_id') === (string) $vehicle->id)>{{ $vehicle->plate_number }} — {{ $vehicle->brand_model }} ({{ $vehicle->owner_name }})</option>@endforeach</select>
     <label for="mechanic_id">Mekanik (opsional)</label>
-    <select id="mechanic_id" name="mechanic_id"><option value="">Belum ditentukan</option>@foreach ($mechanics as $mechanic)<option value="{{ $mechanic->id }}" @selected((string) old('mechanic_id') === (string) $mechanic->id)>{{ $mechanic->name }}</option>@endforeach</select>
+    <select id="mechanic_id" name="mechanic_id"><option value="">Belum ditentukan</option>@foreach ($mechanics as $mechanic)<option value="{{ $mechanic->id }}" @selected((string) old('mechanic_id') === (string) $mechanic->id)>{{ $mechanic->name }} (komisi {{ number_format((float) $mechanic->commission_rate, 2, ',', '.') }}%)</option>@endforeach</select>
+    <p class="muted" style="margin-top:6px">Komisi mekanik dihitung otomatis dari total jasa sesuai tarif mekanik. Sparepart tidak termasuk perhitungan.</p>
     <label for="complaint">Keluhan pelanggan</label><textarea id="complaint" name="complaint" rows="3" style="width:100%;max-width:560px;padding:10px;border:1px solid #cbd2dd;border-radius:8px;font:inherit">{{ old('complaint') }}</textarea>
     <label for="odometer">Kilometer kendaraan (opsional)</label><input id="odometer" name="odometer" type="number" min="0" step="1" value="{{ old('odometer') }}">
 

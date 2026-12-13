@@ -20,4 +20,5 @@
 <tr><th colspan="4">Total sparepart</th><th>Rp {{ number_format((float) $workOrder->total_part, 0, ',', '.') }}</th></tr>
 <tr><th colspan="4">Grand total</th><th>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</th></tr>
 </tfoot></table></div>
+<p style="margin:14px 0 0"><strong>Komisi mekanik:</strong> Rp {{ number_format((float) $workOrder->mechanic_commission, 0, ',', '.') }} <span class="muted">(dihitung dari total jasa, di luar tagihan pelanggan)</span></p>
 @endsection

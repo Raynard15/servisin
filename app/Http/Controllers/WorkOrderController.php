@@ -82,6 +82,11 @@ class WorkOrderController extends Controller
         }
 
         $workOrder = DB::transaction(function () use ($data, $lines, $serviceCents, $partCents, $request): WorkOrder {
+            $mechanic = isset($data['mechanic_id']) ? Mechanic::find($data['mechanic_id']) : null;
+            $commissionRateBasisPoints = (int) round((float) ($mechanic?->commission_rate ?? 0) * 100);
+            $commissionCents = intdiv($serviceCents, 10000) * $commissionRateBasisPoints
+                + (int) round(($serviceCents % 10000) * $commissionRateBasisPoints / 10000);
+
             $workOrder = WorkOrder::create([
                 'wo_number' => 'TMP-'.Str::uuid(),
                 'vehicle_id' => $data['vehicle_id'],
@@ -94,7 +99,7 @@ class WorkOrderController extends Controller
                 'total_service' => number_format($serviceCents / 100, 2, '.', ''),
                 'total_part' => number_format($partCents / 100, 2, '.', ''),
                 'grand_total' => number_format(($serviceCents + $partCents) / 100, 2, '.', ''),
-                'mechanic_commission' => '0.00',
+                'mechanic_commission' => number_format($commissionCents / 100, 2, '.', ''),
             ]);
 
             $workOrder->update(['wo_number' => 'WO-'.now()->format('Ymd').'-'.str_pad((string) $workOrder->id, 6, '0', STR_PAD_LEFT)]);
