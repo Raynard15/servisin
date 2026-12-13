@@ -1,0 +1,231 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 2815 >>
+stream
+0.055 0.12 0.25 rg 0 800 595 42 re f
+BT /F2 15 Tf 1 1 1 rg 48 814 Td (PANDUAN KONTRIBUSI KELOMPOK) Tj ET
+BT /F1 9 Tf 0.35 0.40 0.48 rg 48 782 Td (SERVISIN | Clone, setup Laravel, kerjakan Work Order, commit dan push) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 749 Td (Tujuan panduan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 731 Td (Panduan ini untuk anggota kelompok yang baru memakai Git dan Laravel. Ikuti langkah) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 718 Td (berurutan agar setiap anggota bekerja di branch sendiri dan kontribusinya tercatat) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 705 Td (pada GitHub.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 683 Td (Sebelum mulai) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 665 Td (- Minta pemilik repo mengundang akun GitHub Anda sebagai collaborator pada) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 652 Td (Raynard15/servisin.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 637 Td (- Pasang Git, Laragon dengan PHP 8.3 dan MySQL, Composer, serta editor VS Code.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 622 Td (- Gunakan koneksi internet saat composer install mengunduh dependency.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 602 Td (Alur kerja kelompok) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 584 Td (Setiap anggota clone repo, membuat branch dengan nama tugasnya, mengerjakan perubahan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 571 Td (nyata, lalu membuat commit memakai identitas Git sendiri. Setelah push, buat Pull) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 558 Td (Request ke main untuk ditinjau.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 541 Td (- Jangan memakai akun atau identitas Git teman. Commit harus menunjukkan kontribusi) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 528 Td (yang benar-benar dikerjakan anggota tersebut.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 508 Td (Progress Servisin saat ini) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 490 Td (Perkiraan sekitar 45 persen dari cakupan aplikasi POS bengkel. Fondasi Laravel, login) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 477 Td (dan role, master data dasar, serta pembuatan Work Order dasar sudah tersedia.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 460 Td (- Belum selesai: transisi status servis, pengurangan dan penyesuaian stok, pembayaran) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 447 Td (tunai/Midtrans, komisi mekanik otomatis, laporan, pengujian menyeluruh, dan persiapan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 434 Td (rilis.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 419 Td (Persentase ini perkiraan berdasarkan kelompok fitur, bukan ukuran resmi atau jumlah) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 406 Td (baris kode.) Tj ET
+0.70 0.74 0.80 RG 48 38 m 547 38 l S
+BT /F1 8 Tf 0.40 0.44 0.50 rg 48 24 Td (Servisin | Panduan kontribusi kelompok) Tj ET
+BT /F1 8 Tf 0.40 0.44 0.50 rg 530 24 Td (0/4) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3156 >>
+stream
+0.055 0.12 0.25 rg 0 800 595 42 re f
+BT /F2 15 Tf 1 1 1 rg 48 814 Td (1. CLONE DAN SETUP LOKAL) Tj ET
+BT /F1 9 Tf 0.35 0.40 0.48 rg 48 782 Td (Lakukan dari PowerShell / Terminal Laragon) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 749 Td (Clone repo dari GitHub) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 731 Td (Buka terminal. Pastikan berada di folder proyek Laragon, lalu jalankan:) Tj ET
+0.94 0.96 0.98 rg 46 710 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 714 Td (cd D:\\laragon\\www) Tj ET
+0.94 0.96 0.98 rg 46 693 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 697 Td (git clone https://github.com/Raynard15/servisin.git) Tj ET
+0.94 0.96 0.98 rg 46 676 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 680 Td (cd servisin) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 658 Td (Buat branch kerja sendiri) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 640 Td (Pakai nama tugas atau nama anggota agar perubahan mudah dibedakan. Contoh:) Tj ET
+0.94 0.96 0.98 rg 46 619 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 623 Td (git switch -c feature/basic-work-orders) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 606 Td (Jika branch main berubah sebelum Anda mulai, tarik versi terbaru terlebih dahulu) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 593 Td (dengan git pull origin main, lalu buat branch.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 571 Td (Jalankan Laragon dan buat database) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 553 Td (- Buka Laragon, klik Start All agar Apache dan MySQL aktif.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 538 Td (- Buka phpMyAdmin dari Laragon dan buat database kosong bernama servisIn \(gunakan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 525 Td (huruf kecil: servisIn tidak wajib, disarankan servisin\) dengan collation) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 512 Td (utf8mb4_unicode_ci.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 497 Td (Nama database yang disarankan adalah servisin. Tidak perlu membuat tabel secara) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 484 Td (manual.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 462 Td (Pasang dependency Laravel) Tj ET
+0.94 0.96 0.98 rg 46 440 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 444 Td (composer install) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 427 Td (Tunggu sampai selesai. Jika Composer melaporkan masalah bootstrap/cache, pastikan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 414 Td (folder bootstrap/cache ada, lalu ulangi composer install.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 392 Td (Buat konfigurasi lokal) Tj ET
+0.94 0.96 0.98 rg 46 370 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 374 Td (Copy-Item .env.example .env) Tj ET
+0.94 0.96 0.98 rg 46 353 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 357 Td (php artisan key:generate) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 340 Td (Buka .env dan cocokkan pengaturan DB_DATABASE=servisin, DB_USERNAME=root, serta) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 327 Td (DB_PASSWORD sesuai konfigurasi MySQL Laragon. Jangan pernah mengirim atau commit .env.) Tj ET
+0.70 0.74 0.80 RG 48 38 m 547 38 l S
+BT /F1 8 Tf 0.40 0.44 0.50 rg 48 24 Td (Servisin | Panduan kontribusi kelompok) Tj ET
+BT /F1 8 Tf 0.40 0.44 0.50 rg 530 24 Td (1/4) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3834 >>
+stream
+0.055 0.12 0.25 rg 0 800 595 42 re f
+BT /F2 15 Tf 1 1 1 rg 48 814 Td (2. JALANKAN DAN KERJAKAN WORK ORDER) Tj ET
+BT /F1 9 Tf 0.35 0.40 0.48 rg 48 782 Td (Aplikasi, akun demo, dan ruang lingkup fitur) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 749 Td (Buat tabel dan data contoh) Tj ET
+0.94 0.96 0.98 rg 46 727 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 731 Td (php artisan migrate --seed) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 714 Td (Alternatifnya, import database/servisin.sql ke database kosong melalui phpMyAdmin.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 701 Td (File SQL menyiapkan skema dan menandai migrasi. Setelah import, php artisan db:seed) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 688 Td (boleh dijalankan untuk mengisi atau memperbarui data demo.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 666 Td (Jalankan aplikasi) Tj ET
+0.94 0.96 0.98 rg 46 644 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 648 Td (php artisan serve) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 631 Td (Biarkan terminal ini tetap terbuka. Buka http://localhost:8000/login di browser.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 614 Td (- Admin demo: admin@servisin.test | password: password) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 599 Td (- Kasir demo: kasir@servisin.test | password: password) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 584 Td (Gunakan hanya untuk pengembangan lokal. Jangan gunakan password demo untuk deployment.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 562 Td (Apa yang termasuk Work Order dasar) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 544 Td (- Daftar Work Order dan halaman detail.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 529 Td (- Form pembuatan: kendaraan, mekanik \(opsional\), keluhan, odometer, dan satu atau) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 516 Td (lebih item katalog.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 501 Td (- Item katalog dapat berupa jasa atau sparepart. Harga dan biaya diambil dari katalog) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 488 Td (di server, bukan dipercaya dari browser.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 473 Td (- Simpan harga snapshot, jumlah, subtotal, total jasa, total sparepart, grand total,) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 460 Td (pembuat/kasir, dan nomor WO.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 445 Td (- Status awal antre dan payment_status unpaid.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 425 Td (File utama yang dikerjakan) Tj ET
+0.94 0.96 0.98 rg 46 403 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 407 Td (app/Http/Controllers/WorkOrderController.php) Tj ET
+0.94 0.96 0.98 rg 46 386 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 390 Td (routes/web.php) Tj ET
+0.94 0.96 0.98 rg 46 369 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 373 Td (resources/views/work-orders/) Tj ET
+0.94 0.96 0.98 rg 46 352 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 356 Td (resources/views/layouts/app.blade.php) Tj ET
+0.94 0.96 0.98 rg 46 335 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 339 Td (resources/views/dashboard.blade.php) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 322 Td (Route Work Order dibatasi untuk role admin dan kasir. Pastikan data kendaraan,) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 309 Td (mekanik, jasa, dan sparepart sudah ada sebelum membuat WO.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 287 Td (Di luar tugas Work Order dasar) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 269 Td (Perubahan status, pengurangan stok, pembayaran, Midtrans, komisi otomatis, dan laporan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 256 Td (adalah tahap terpisah. Jangan mengubahnya tanpa koordinasi dengan pembagian tugas) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 243 Td (kelompok.) Tj ET
+0.70 0.74 0.80 RG 48 38 m 547 38 l S
+BT /F1 8 Tf 0.40 0.44 0.50 rg 48 24 Td (Servisin | Panduan kontribusi kelompok) Tj ET
+BT /F1 8 Tf 0.40 0.44 0.50 rg 530 24 Td (2/4) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 11 0 R /F2 12 0 R /F3 13 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3888 >>
+stream
+0.055 0.12 0.25 rg 0 800 595 42 re f
+BT /F2 15 Tf 1 1 1 rg 48 814 Td (3. PERIKSA, COMMIT, DAN PUSH) Tj ET
+BT /F1 9 Tf 0.35 0.40 0.48 rg 48 782 Td (Pastikan kontribusi tercatat atas nama anggota sendiri) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 749 Td (Periksa file yang berubah) Tj ET
+0.94 0.96 0.98 rg 46 727 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 731 Td (git status) Tj ET
+0.94 0.96 0.98 rg 46 710 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 714 Td (git diff) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 697 Td (Baca perubahan sebelum commit. Pastikan .env, vendor, file log, dan kredensial tidak) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 684 Td (ikut.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 662 Td (Atur identitas Git untuk repo ini) Tj ET
+0.94 0.96 0.98 rg 46 640 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 644 Td (git config user.name "Nama Anggota") Tj ET
+0.94 0.96 0.98 rg 46 623 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 627 Td (git config user.email "email-github-anda@example.com") Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 610 Td (Gunakan nama dan email yang terkait dengan akun GitHub Anda supaya commit dapat) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 597 Td (dikaitkan ke akun yang benar. Pengaturan ini berlaku hanya untuk repo ini.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 575 Td (Stage dan buat commit) Tj ET
+0.94 0.96 0.98 rg 46 553 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 557 Td (git add app/Http/Controllers/WorkOrderController.php routes/web.php) Tj ET
+0.94 0.96 0.98 rg 46 536 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 540 Td (git add resources/views/work-orders resources/views/layouts/app.blade.php) Tj ET
+0.94 0.96 0.98 rg 46 519 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 523 Td (git add resources/views/dashboard.blade.php README.md) Tj ET
+0.94 0.96 0.98 rg 46 502 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 506 Td (git diff --cached --stat) Tj ET
+0.94 0.96 0.98 rg 46 485 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 489 Td (git commit -m "feat: add basic work orders") Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 467 Td (Push branch ke GitHub) Tj ET
+0.94 0.96 0.98 rg 46 445 503 15 re f
+BT /F3 8.5 Tf 0.08 0.18 0.30 rg 53 449 Td (git push -u origin feature/basic-work-orders) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 432 Td (Jika branch Anda memakai nama lain, ganti nama branch pada perintah tersebut.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 410 Td (Buat Pull Request) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 392 Td (- Buka repo Raynard15/servisin di GitHub. Pilih Compare & pull request untuk branch) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 379 Td (Anda.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 364 Td (- Pastikan base adalah main dan compare adalah branch fitur Anda. Tulis ringkasan) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 351 Td (perubahan dan cara mencoba.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 336 Td (- Kirim Pull Request agar pemilik repo dapat meninjau dan merge.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 316 Td (Jika ada konflik) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 298 Td (Jangan menimpa file secara membabi buta. Simpan pekerjaan, tarik perubahan main, lalu) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 48 285 Td (selesaikan konflik bersama pemilik repo. Minta bantuan jika ragu.) Tj ET
+BT /F2 12 Tf 0.08 0.27 0.55 rg 48 263 Td (Checklist sebelum selesai) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 245 Td (- Aplikasi bisa dibuka; login admin/kasir berhasil; daftar dan pembuatan WO dicoba.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 230 Td (- Commit muncul atas nama akun GitHub Anda dan branch sudah di-push.) Tj ET
+BT /F1 9.5 Tf 0.12 0.15 0.20 rg 54 215 Td (- Pull Request dibuat; .env dan rahasia tidak ikut ke GitHub.) Tj ET
+0.70 0.74 0.80 RG 48 38 m 547 38 l S
+BT /F1 8 Tf 0.40 0.44 0.50 rg 48 24 Td (Servisin | Panduan kontribusi kelompok) Tj ET
+BT /F1 8 Tf 0.40 0.44 0.50 rg 530 24 Td (3/4) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+12 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+13 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000133 00000 n 
+0000000282 00000 n 
+0000003148 00000 n 
+0000003297 00000 n 
+0000006504 00000 n 
+0000006653 00000 n 
+0000010538 00000 n 
+0000010688 00000 n 
+0000014628 00000 n 
+0000014699 00000 n 
+0000014775 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+14844
+%%EOF
+

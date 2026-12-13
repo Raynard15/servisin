@@ -1,30 +1,23 @@
 @extends('layouts.app')
-@section('title', $order->wo_number)
+@section('title', 'Detail Work Order')
 @section('content')
-<h1>{{ $order->wo_number }}</h1>
-<div class="card">
-    <p>Kendaraan: {{ $order->vehicle->plate_number }} ({{ $order->vehicle->brand_model }}), {{ $order->vehicle->owner_name }}</p>
-    <p>Mekanik: {{ $order->mechanic?->name ?? '-' }}</p>
-    <p>Dibuat oleh: {{ $order->cashier?->name ?? '-' }}</p>
-    <p>Keluhan: {{ $order->complaint }}</p>
-    <p>Odometer: {{ $order->odometer ?? '-' }}</p>
-    <p>Status: {{ $order->status }}, pembayaran: {{ $order->payment_status }}</p>
-    <div class="table-wrap">
-        <table>
-            <tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Subtotal</th></tr>
-            @foreach ($order->items as $line)
-                <tr>
-                    <td>{{ $line->catalogItem->name }}</td>
-                    <td>{{ $line->qty }}</td>
-                    <td>Rp {{ number_format($line->unit_price, 0, ',', '.') }}</td>
-                    <td>Rp {{ number_format($line->subtotal, 0, ',', '.') }}</td>
-                </tr>
-            @endforeach
-        </table>
+<div class="actions" style="justify-content:space-between;margin-bottom:16px"><h1>{{ $workOrder->wo_number }}</h1><a class="button" href="{{ route('work-orders.index') }}">Kembali ke daftar</a></div>
+<div class="card" style="margin-bottom:18px">
+    <div class="actions" style="justify-content:space-between"><strong>Status: {{ str_replace('_', ' ', ucfirst($workOrder->status)) }}</strong><span>Pembayaran: {{ ucfirst($workOrder->payment_status) }}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px">
+        <div><span class="muted">Kendaraan</span><br>{{ $workOrder->vehicle->plate_number }} — {{ $workOrder->vehicle->brand_model }}</div>
+        <div><span class="muted">Pemilik</span><br>{{ $workOrder->vehicle->owner_name }}{{ $workOrder->vehicle->owner_phone ? ' · '.$workOrder->vehicle->owner_phone : '' }}</div>
+        <div><span class="muted">Mekanik</span><br>{{ $workOrder->mechanic?->name ?: 'Belum ditentukan' }}</div>
+        <div><span class="muted">Kasir</span><br>{{ $workOrder->cashier?->name ?: '—' }}</div>
+        <div><span class="muted">Odometer</span><br>{{ $workOrder->odometer ?? '—' }}</div>
+        <div><span class="muted">Keluhan</span><br>{{ $workOrder->complaint ?: '—' }}</div>
     </div>
-    <p>Total jasa: Rp {{ number_format($order->total_service, 0, ',', '.') }}</p>
-    <p>Total sparepart: Rp {{ number_format($order->total_part, 0, ',', '.') }}</p>
-    <p><strong>Grand total: Rp {{ number_format($order->grand_total, 0, ',', '.') }}</strong></p>
 </div>
-<p><a href="{{ route('work-orders.index') }}">Kembali ke daftar</a></p>
+<div class="card table-wrap"><table><thead><tr><th>Item</th><th>Jenis</th><th>Jumlah</th><th>Harga satuan</th><th>Subtotal</th></tr></thead><tbody>
+@foreach ($workOrder->items as $line)<tr><td>{{ $line->catalogItem->code }} — {{ $line->catalogItem->name }}</td><td>{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }}</td><td>{{ $line->qty }} {{ $line->catalogItem->unit }}</td><td>Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</td><td>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>@endforeach
+</tbody><tfoot>
+<tr><th colspan="4">Total jasa</th><th>Rp {{ number_format((float) $workOrder->total_service, 0, ',', '.') }}</th></tr>
+<tr><th colspan="4">Total sparepart</th><th>Rp {{ number_format((float) $workOrder->total_part, 0, ',', '.') }}</th></tr>
+<tr><th colspan="4">Grand total</th><th>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</th></tr>
+</tfoot></table></div>
 @endsection

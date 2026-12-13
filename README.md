@@ -66,6 +66,12 @@ Untuk masuk setelah data seeder dibuat, gunakan `admin@servisin.test` atau `kasi
 
 Admin dapat membuka menu **Mekanik**, **Kendaraan**, dan **Katalog** untuk melihat, menambah, atau mengubah data master. Penghapusan data belum disediakan agar data yang mungkin sudah dipakai work order tidak terhapus tanpa sengaja.
 
+Admin dan kasir dapat membuka menu **Work Order** untuk membuat work order dari kendaraan, mekanik, jasa, dan sparepart yang aktif. Harga disalin sebagai snapshot saat WO dibuat. Tahap awal ini belum mengubah stok, status pembayaran, maupun menghitung komisi otomatis.
+
+## Mengisi dashboard dengan data demo tambahan
+
+Setelah tabel dibuat dan data awal di-seed, impor file `database/dummy-data.sql` melalui phpMyAdmin (**pilih database `servisin` → Import**). Query tersebut menambahkan contoh kendaraan dari merek Yamaha, Honda, Suzuki, Kawasaki, Vespa, TVS, Benelli, dan KTM; katalog jasa dan sparepart; serta beberapa work order dengan status berbeda. Refresh dashboard untuk melihat ringkasan dan WO demo. Data ini hanya untuk lokal/pengembangan.
+
 ### Alternatif: import SQL lewat phpMyAdmin
 
 Jika ingin menyiapkan database melalui SQL, buat database `servisin`, pilih database tersebut di phpMyAdmin, buka tab **Import**, lalu pilih file `database/servisin.sql` dan klik **Import/Go**. File ini membuat skema dan data demo sekaligus, serta menandai migrasi yang sudah dibuat.

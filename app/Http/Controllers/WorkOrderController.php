@@ -15,81 +15,99 @@ use Illuminate\View\View;
 
 class WorkOrderController extends Controller
 {
-    // Daftar Work Order
     public function index(): View
     {
-        return view('work-orders.index', [
-            'orders' => WorkOrder::with('vehicle', 'mechanic')->latest('id')->paginate(15),
-        ]);
+        return view('work-orders.index', ['workOrders' => WorkOrder::with(['vehicle', 'mechanic'])->latest()->paginate(15)]);
     }
 
-    // Form Work Order baru
     public function create(): View
     {
         return view('work-orders.create', [
             'vehicles' => Vehicle::orderBy('plate_number')->get(),
             'mechanics' => Mechanic::where('is_active', true)->orderBy('name')->get(),
-            'catalog' => CatalogItem::where('is_active', true)->orderBy('name')->get(),
+            'catalogItems' => CatalogItem::where('is_active', true)->orderBy('type')->orderBy('name')->get(),
         ]);
     }
 
-    // Simpan Work Order
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'vehicle_id' => ['required', 'exists:vehicles,id'],
-            'mechanic_id' => ['nullable', Rule::exists('mechanics', 'id')->where('is_active', true)],
-            'complaint' => ['required', 'string', 'max:2000'],
-            'odometer' => ['nullable', 'integer', 'min:0', 'max:9999999'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.catalog_item_id' => ['required', 'distinct', Rule::exists('catalog_items', 'id')->where('is_active', true)],
-            'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
-        ]);
+            'vehicle_id' => ['required', 'integer', 'exists:vehicles,id'],
+            'mechanic_id' => ['nullable', 'integer', Rule::exists('mechanics', 'id')->where('is_active', true)],
+            'complaint' => ['nullable', 'string', 'max:5000'],
+            'odometer' => ['nullable', 'integer', 'min:0'],
+            'items' => ['required', 'array', 'min:1', 'max:100'],
+            'items.*.catalog_item_id' => ['required', 'integer', 'distinct', 'exists:catalog_items,id'],
+            'items.*.qty' => ['required', 'integer', 'min:1', 'max:10000'],
+        ], ['items.required' => 'Tambahkan minimal satu jasa atau sparepart.', 'items.min' => 'Tambahkan minimal satu jasa atau sparepart.']);
 
-        $order = DB::transaction(function () use ($data, $request) {
-            $totals = ['service' => 0, 'part' => 0];
-            $lines = [];
+        $requestedItems = collect($data['items']);
+        $catalogItems = CatalogItem::whereIn('id', $requestedItems->pluck('catalog_item_id'))
+            ->where('is_active', true)->get()->keyBy('id');
 
-            foreach ($data['items'] as $row) {
-                // Harga diambil dari database, bukan dari browser
-                $item = CatalogItem::findOrFail($row['catalog_item_id']);
-                $subtotal = $item->selling_price * $row['qty'];
-                $totals[$item->type] += $subtotal;
-                $lines[] = [
-                    'catalog_item_id' => $item->id,
-                    'item_type' => $item->type,
-                    'qty' => $row['qty'],
-                    'unit_price' => $item->selling_price,
-                    'cost_price_snapshot' => $item->cost_price,
-                    'subtotal' => $subtotal,
-                ];
+        if ($catalogItems->count() !== $requestedItems->count()) {
+            return back()->withErrors(['items' => 'Salah satu item katalog tidak aktif atau tidak ditemukan.'])->withInput();
+        }
+
+        $serviceCents = 0;
+        $partCents = 0;
+        $lines = [];
+
+        foreach ($requestedItems as $requestedItem) {
+            $catalogItem = $catalogItems->get($requestedItem['catalog_item_id']);
+            $qty = (int) $requestedItem['qty'];
+            $unitPriceCents = (int) round((float) $catalogItem->selling_price * 100);
+            $costPriceCents = (int) round((float) $catalogItem->cost_price * 100);
+            $subtotalCents = $unitPriceCents * $qty;
+
+            if ($catalogItem->type === 'service') {
+                $serviceCents += $subtotalCents;
+            } else {
+                $partCents += $subtotalCents;
             }
 
-            $order = WorkOrder::create([
-                'wo_number' => (string) Str::uuid(),
+            $lines[] = [
+                'catalog_item_id' => $catalogItem->id,
+                'item_type' => $catalogItem->type,
+                'qty' => $qty,
+                'unit_price' => number_format($unitPriceCents / 100, 2, '.', ''),
+                'cost_price_snapshot' => number_format($costPriceCents / 100, 2, '.', ''),
+                'subtotal' => number_format($subtotalCents / 100, 2, '.', ''),
+            ];
+        }
+
+        // Totals and subtotals use DECIMAL(14,2), whose maximum value in cents is 99,999,999,999,999.
+        if (($serviceCents + $partCents) > 99_999_999_999_999) {
+            return back()->withErrors(['items' => 'Total work order melebihi batas nominal yang didukung.'])->withInput();
+        }
+
+        $workOrder = DB::transaction(function () use ($data, $lines, $serviceCents, $partCents, $request): WorkOrder {
+            $workOrder = WorkOrder::create([
+                'wo_number' => 'TMP-'.Str::uuid(),
                 'vehicle_id' => $data['vehicle_id'],
                 'mechanic_id' => $data['mechanic_id'] ?? null,
                 'cashier_id' => $request->user()->id,
-                'complaint' => $data['complaint'],
+                'complaint' => $data['complaint'] ?? null,
                 'odometer' => $data['odometer'] ?? null,
                 'status' => 'antre',
                 'payment_status' => 'unpaid',
-                'total_service' => $totals['service'],
-                'total_part' => $totals['part'],
-                'grand_total' => $totals['service'] + $totals['part'],
+                'total_service' => number_format($serviceCents / 100, 2, '.', ''),
+                'total_part' => number_format($partCents / 100, 2, '.', ''),
+                'grand_total' => number_format(($serviceCents + $partCents) / 100, 2, '.', ''),
+                'mechanic_commission' => '0.00',
             ]);
-            $order->update(['wo_number' => sprintf('WO-%s-%04d', now()->format('Ymd'), $order->id)]);
-            $order->items()->createMany($lines);
 
-            return $order;
+            $workOrder->update(['wo_number' => 'WO-'.now()->format('Ymd').'-'.str_pad((string) $workOrder->id, 6, '0', STR_PAD_LEFT)]);
+            $workOrder->items()->createMany($lines);
+
+            return $workOrder;
         });
 
-        return redirect()->route('work-orders.show', $order)->with('status', 'Work Order berhasil dibuat.');
+        return redirect()->route('work-orders.show', $workOrder)->with('status', 'Work order berhasil dibuat.');
     }
 
-    // Detail Work Order
     public function show(WorkOrder $workOrder): View
     {
-        return view('work-orders.show', ['order' => $workOrder->load('vehicle', 'mechanic', 'cashier', 'items.catalogItem')]);
+        return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem'])]);
     }
 }

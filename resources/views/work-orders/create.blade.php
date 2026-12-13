@@ -5,57 +5,39 @@
 <form class="card" method="POST" action="{{ route('work-orders.store') }}">
     @csrf
     <label for="vehicle_id">Kendaraan</label>
-    <select id="vehicle_id" name="vehicle_id" required>
-        <option value="">Pilih kendaraan</option>
-        @foreach ($vehicles as $vehicle)
-            <option value="{{ $vehicle->id }}" @selected(old('vehicle_id') == $vehicle->id)>{{ $vehicle->plate_number }} - {{ $vehicle->owner_name }}</option>
-        @endforeach
-    </select>
-
+    <select id="vehicle_id" name="vehicle_id" required><option value="">Pilih kendaraan</option>@foreach ($vehicles as $vehicle)<option value="{{ $vehicle->id }}" @selected((string) old('vehicle_id') === (string) $vehicle->id)>{{ $vehicle->plate_number }} — {{ $vehicle->brand_model }} ({{ $vehicle->owner_name }})</option>@endforeach</select>
     <label for="mechanic_id">Mekanik (opsional)</label>
-    <select id="mechanic_id" name="mechanic_id">
-        <option value="">Belum ditentukan</option>
-        @foreach ($mechanics as $mechanic)
-            <option value="{{ $mechanic->id }}" @selected(old('mechanic_id') == $mechanic->id)>{{ $mechanic->name }}</option>
-        @endforeach
-    </select>
+    <select id="mechanic_id" name="mechanic_id"><option value="">Belum ditentukan</option>@foreach ($mechanics as $mechanic)<option value="{{ $mechanic->id }}" @selected((string) old('mechanic_id') === (string) $mechanic->id)>{{ $mechanic->name }}</option>@endforeach</select>
+    <label for="complaint">Keluhan pelanggan</label><textarea id="complaint" name="complaint" rows="3" style="width:100%;max-width:560px;padding:10px;border:1px solid #cbd2dd;border-radius:8px;font:inherit">{{ old('complaint') }}</textarea>
+    <label for="odometer">Kilometer kendaraan (opsional)</label><input id="odometer" name="odometer" type="number" min="0" step="1" value="{{ old('odometer') }}">
 
-    <label for="complaint">Keluhan</label>
-    <input id="complaint" name="complaint" value="{{ old('complaint') }}" required>
-
-    <label for="odometer">Odometer (km)</label>
-    <input id="odometer" type="number" min="0" name="odometer" value="{{ old('odometer') }}">
-
-    <label>Jasa dan sparepart</label>
-    <div id="rows">
-        @foreach (array_values(old('items', [[]])) as $i => $row)
-            <div class="actions item-row" style="margin-bottom:8px">
-                <select name="items[{{ $i }}][catalog_item_id]" required style="width:380px">
-                    <option value="">Pilih item</option>
-                    @foreach ($catalog as $item)
-                        <option value="{{ $item->id }}" @selected(($row['catalog_item_id'] ?? '') == $item->id)>{{ $item->name }} - Rp {{ number_format($item->selling_price, 0, ',', '.') }}</option>
-                    @endforeach
-                </select>
-                <input type="number" name="items[{{ $i }}][qty]" value="{{ $row['qty'] ?? 1 }}" min="1" required aria-label="Jumlah" style="width:90px">
-                <button type="button" onclick="removeRow(this)">Hapus</button>
+    <h2 style="font-size:1.2rem;margin:26px 0 8px">Jasa dan sparepart</h2>
+    <p class="muted">Harga diambil dari katalog saat work order dibuat.</p>
+    <div id="item-rows">
+        @foreach (old('items', [['catalog_item_id' => '', 'qty' => 1]]) as $index => $oldItem)
+            <div class="item-row" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e9edf2">
+                <div style="flex:1;min-width:240px"><label>Item katalog</label><select class="catalog-select" name="items[{{ $index }}][catalog_item_id]" required><option value="">Pilih jasa/sparepart</option>@foreach ($catalogItems as $item)<option value="{{ $item->id }}" @selected((string) ($oldItem['catalog_item_id'] ?? '') === (string) $item->id)>{{ $item->code }} — {{ $item->name }} ({{ $item->type === 'service' ? 'Jasa' : 'Sparepart' }}, Rp {{ number_format((float) $item->selling_price, 0, ',', '.') }})</option>@endforeach</select></div>
+                <div style="width:130px"><label>Jumlah</label><input name="items[{{ $index }}][qty]" type="number" min="1" max="100000" value="{{ $oldItem['qty'] ?? 1 }}" required></div>
+                <button class="remove-row" type="button">Hapus</button>
             </div>
         @endforeach
     </div>
-    <p><button type="button" onclick="addRow()">Tambah item</button></p>
-    <button class="primary" type="submit">Simpan Work Order</button>
+    <div class="actions" style="margin-top:14px"><button id="add-row" type="button">Tambah item</button></div>
+    <div class="actions" style="margin-top:24px"><button class="primary" type="submit">Simpan Work Order</button><a class="button" href="{{ route('work-orders.index') }}">Kembali</a></div>
 </form>
 <script>
-let nextIndex = document.querySelectorAll('.item-row').length;
-function addRow() {
-    const row = document.querySelector('.item-row').cloneNode(true);
-    row.querySelectorAll('[name]').forEach(el => el.name = el.name.replace(/\d+/, nextIndex));
-    row.querySelector('select').value = '';
-    row.querySelector('input').value = 1;
-    document.getElementById('rows').appendChild(row);
-    nextIndex++;
-}
-function removeRow(button) {
-    if (document.querySelectorAll('.item-row').length > 1) button.parentElement.remove();
-}
+    const rows = document.getElementById('item-rows');
+    let nextIndex = {{ count(old('items', [['catalog_item_id' => '', 'qty' => 1]])) }};
+    document.getElementById('add-row').addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.style.cssText = 'display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e9edf2';
+        row.innerHTML = `<div style="flex:1;min-width:240px"><label>Item katalog</label><select class="catalog-select" name="items[${nextIndex}][catalog_item_id]" required>${rows.querySelector('.catalog-select').innerHTML}</select></div><div style="width:130px"><label>Jumlah</label><input name="items[${nextIndex}][qty]" type="number" min="1" max="100000" value="1" required></div><button class="remove-row" type="button">Hapus</button>`;
+        rows.appendChild(row);
+        nextIndex++;
+    });
+    rows.addEventListener('click', event => {
+        if (event.target.matches('.remove-row') && rows.querySelectorAll('.item-row').length > 1) event.target.closest('.item-row').remove();
+    });
 </script>
 @endsection
