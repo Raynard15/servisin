@@ -7,7 +7,6 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CatalogItemController;
 use App\Http\Controllers\Admin\MechanicController;
 use App\Http\Controllers\Admin\VehicleController;
-use App\Http\Controllers\WorkOrderController;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
