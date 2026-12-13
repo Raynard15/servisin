@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CatalogItemController;
 use App\Http\Controllers\Admin\MechanicController;
 use App\Http\Controllers\Admin\VehicleController;
+use App\Http\Controllers\WorkOrderController;
+use App\Http\Controllers\DashboardController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -18,11 +20,18 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::middleware('role:admin')->group(function (): void {
-        Route::get('/admin/dashboard', fn () => view('dashboard', ['title' => 'Dashboard Admin']))->name('admin.dashboard');
+        Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
         Route::resource('/admin/mechanics', MechanicController::class)->except('destroy')->names('admin.mechanics');
         Route::resource('/admin/vehicles', VehicleController::class)->except('destroy')->names('admin.vehicles');
         Route::resource('/admin/catalog-items', CatalogItemController::class)->except('destroy')->names('admin.catalog-items');
     });
-    Route::middleware('role:kasir')->get('/kasir/dashboard', fn () => view('dashboard', ['title' => 'Dashboard Kasir']))->name('kasir.dashboard');
-    Route::middleware('role:mekanik')->get('/mekanik/dashboard', fn () => view('dashboard', ['title' => 'Dashboard Mekanik']))->name('mekanik.dashboard');
+    Route::middleware('role:kasir')->get('/kasir/dashboard', [DashboardController::class, 'index'])->name('kasir.dashboard');
+    Route::middleware('role:mekanik')->get('/mekanik/dashboard', [DashboardController::class, 'index'])->name('mekanik.dashboard');
+
+    Route::middleware('role:admin,kasir')->group(function (): void {
+        Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');
+        Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('work-orders.create');
+        Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('work-orders.store');
+        Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('work-orders.show');
+    });
 });
