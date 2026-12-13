@@ -10,7 +10,20 @@ use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\WorkOrderController;
 use App\Http\Controllers\DashboardController;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', function () {
+    $user = request()->user();
+
+    if (! $user) {
+        return redirect()->route('login');
+    }
+
+    return match ($user->role) {
+        'admin' => redirect()->route('admin.dashboard'),
+        'kasir' => redirect()->route('kasir.dashboard'),
+        'mekanik' => redirect()->route('mekanik.dashboard'),
+        default => abort(403),
+    };
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
