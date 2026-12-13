@@ -78,4 +78,4 @@ Jika ingin menyiapkan database melalui SQL, buat database `servisin`, pilih data
 
 Setelah import, tetap lakukan langkah `composer install`, salin `.env.example`, dan jalankan `php artisan key:generate` seperti di atas. Tidak perlu menjalankan `php artisan migrate --seed` lagi. Bila ingin memakai perintah Laravel untuk mengisi ulang data demo, `php artisan db:seed` dapat dijalankan.
 
-Data seeder memakai akun `admin@servisin.test` dan `kasir@servisin.test`, keduanya berpassword `password`. Ganti password sebelum aplikasi digunakan di luar pengembangan lokal. Kredensial Midtrans masih placeholder di `.env.example`.
+Data seeder lokal memakai akun `admin@servisin.test`, `kasir@servisin.test`, dan `mekanik@servisin.test`, semuanya berpassword `password`. Akun mekanik demo ditautkan ke profil Budi Santoso. Kredensial ini hanya untuk pengembangan lokal; ganti sebelum digunakan di luar lingkungan lokal. Kredensial Midtrans masih placeholder di `.env.example`.

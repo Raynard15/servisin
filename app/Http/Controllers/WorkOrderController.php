@@ -17,7 +17,9 @@ class WorkOrderController extends Controller
 {
     public function index(): View
     {
-        return view('work-orders.index', ['workOrders' => WorkOrder::with(['vehicle', 'mechanic'])->latest()->paginate(15)]);
+        $workOrders = WorkOrder::with(['vehicle', 'mechanic'])->latest();
+        if (request()->user()->role === 'mekanik') $workOrders->where('mechanic_id', request()->user()->mechanicProfile?->id ?? 0);
+        return view('work-orders.index', ['workOrders' => $workOrders->paginate(15)]);
     }
 
     public function create(): View
@@ -108,6 +110,31 @@ class WorkOrderController extends Controller
 
     public function show(WorkOrder $workOrder): View
     {
+        $this->authorizeWorkOrder($workOrder);
         return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem'])]);
+    }
+
+    public function updateStatus(Request $request, WorkOrder $workOrder): RedirectResponse
+    {
+        abort_unless(in_array($request->user()->role, ['admin', 'mekanik'], true), 403);
+        $data = $request->validate(['status' => ['required', Rule::in(['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'])]]);
+        $allowed = ['antre' => ['dikerjakan', 'batal'], 'dikerjakan' => ['menunggu_part', 'selesai', 'batal'], 'menunggu_part' => ['dikerjakan', 'batal'], 'selesai' => [], 'batal' => []];
+        $changed = DB::transaction(function () use ($workOrder, $data, $allowed, $request): bool {
+            $lockedWorkOrder = WorkOrder::whereKey($workOrder->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorizeWorkOrder($lockedWorkOrder);
+            if (!in_array($data['status'], $allowed[$lockedWorkOrder->status] ?? [], true)) return false;
+            $lockedWorkOrder->update(['status' => $data['status'], 'completed_at' => $data['status'] === 'selesai' ? now() : $lockedWorkOrder->completed_at]);
+            return true;
+        });
+        if (! $changed) {
+            return back()->withErrors(['status' => 'Perubahan status tersebut tidak diizinkan. Periksa status WO saat ini.']);
+        }
+        return back()->with('status', 'Status work order berhasil diperbarui.');
+    }
+
+    private function authorizeWorkOrder(WorkOrder $workOrder): void
+    {
+        $user = request()->user();
+        abort_unless(in_array($user->role, ['admin', 'kasir'], true) || ($user->role === 'mekanik' && $user->mechanicProfile?->id === $workOrder->mechanic_id), 403);
     }
 }

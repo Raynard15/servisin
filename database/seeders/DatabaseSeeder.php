@@ -19,6 +19,10 @@ class DatabaseSeeder extends Seeder
 
         $mechanicA = Mechanic::updateOrCreate(['name' => 'Budi Santoso'], ['phone' => '081234567801', 'commission_rate' => 20, 'is_active' => true]);
         $mechanicB = Mechanic::updateOrCreate(['name' => 'Andi Pratama'], ['phone' => '081234567802', 'commission_rate' => 20, 'is_active' => true]);
+        if (app()->environment('local')) {
+            $mechanicUser = User::updateOrCreate(['email' => 'mekanik@servisin.test'], ['name' => 'Budi Santoso', 'password' => 'password', 'role' => 'mekanik', 'is_active' => true]);
+            $mechanicA->update(['user_id' => $mechanicUser->id]);
+        }
 
         $service = CatalogItem::updateOrCreate(['code' => 'SRV-OLI'], ['type' => 'service', 'name' => 'Ganti Oli', 'unit' => 'jasa', 'cost_price' => 0, 'selling_price' => 25000, 'stock' => 0, 'min_stock' => 0, 'is_active' => true]);
         $part = CatalogItem::updateOrCreate(['code' => 'PRT-OLI10W40'], ['type' => 'part', 'name' => 'Oli Mesin 10W-40', 'unit' => 'botol', 'cost_price' => 45000, 'selling_price' => 60000, 'stock' => 20, 'min_stock' => 5, 'is_active' => true]);
