@@ -13,4 +13,5 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Configure application exception reporting here.
+        $exceptions->dontFlash(['account_password']);
     })->create();

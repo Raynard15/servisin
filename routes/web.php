@@ -33,8 +33,14 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::middleware('role:admin,kasir')->group(function (): void {
-        Route::resource('/work-orders', WorkOrderController::class)->only(['index', 'create', 'store', 'show']);
+        Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('work-orders.create');
+        Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('work-orders.store');
     });
+    Route::middleware('role:admin,kasir,mekanik')->group(function (): void {
+        Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');
+        Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('work-orders.show');
+    });
+    Route::middleware('role:admin,mekanik')->patch('/work-orders/{workOrder}/status', [WorkOrderController::class, 'updateStatus'])->name('work-orders.status');
 
     Route::middleware('role:admin')->group(function (): void {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
@@ -45,10 +51,4 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:kasir')->get('/kasir/dashboard', [DashboardController::class, 'index'])->name('kasir.dashboard');
     Route::middleware('role:mekanik')->get('/mekanik/dashboard', [DashboardController::class, 'index'])->name('mekanik.dashboard');
 
-    Route::middleware('role:admin,kasir')->group(function (): void {
-        Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');
-        Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('work-orders.create');
-        Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('work-orders.store');
-        Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('work-orders.show');
-    });
 });

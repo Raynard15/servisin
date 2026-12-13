@@ -3,6 +3,20 @@
 @section('content')
 <div class="actions" style="justify-content:space-between;margin-bottom:16px"><h1>{{ $workOrder->wo_number }}</h1><a class="button" href="{{ route('work-orders.index') }}">Kembali ke daftar</a></div>
 <div class="card" style="margin-bottom:18px">
+    @if ($workOrder->status === 'selesai' && $workOrder->payment_status === 'unpaid' && in_array(auth()->user()->role, ['admin', 'kasir'], true))
+        <div class="actions" style="justify-content:flex-end;margin-bottom:14px">
+            <button class="primary" type="button" disabled title="Fungsi pembayaran akan tersedia pada tahap berikutnya">Bayar (segera hadir)</button>
+        </div>
+    @endif
+    @if (in_array(auth()->user()->role, ['admin', 'mekanik'], true) && !in_array($workOrder->status, ['selesai', 'batal'], true))
+        @php($nextStatuses = ['antre' => ['dikerjakan', 'batal'], 'dikerjakan' => ['menunggu_part', 'selesai', 'batal'], 'menunggu_part' => ['dikerjakan', 'batal']][$workOrder->status] ?? [])
+        <form method="POST" action="{{ route('work-orders.status', $workOrder) }}" class="actions" style="margin-bottom:14px">
+            @csrf @method('PATCH')
+            <label for="status">Ubah status servis</label>
+            <select id="status" name="status" required>@foreach ($nextStatuses as $nextStatus)<option value="{{ $nextStatus }}">{{ str_replace('_', ' ', ucfirst($nextStatus)) }}</option>@endforeach</select>
+            <button class="primary" type="submit">Simpan status</button>
+        </form>
+    @endif
     <div class="actions" style="justify-content:space-between"><strong>Status: {{ str_replace('_', ' ', ucfirst($workOrder->status)) }}</strong><span>Pembayaran: {{ ucfirst($workOrder->payment_status) }}</span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px">
         <div><span class="muted">Kendaraan</span><br>{{ $workOrder->vehicle->plate_number }} — {{ $workOrder->vehicle->brand_model }}</div>

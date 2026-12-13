@@ -45,7 +45,7 @@ CREATE TABLE `mechanics` (
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
-  PRIMARY KEY (`id`), KEY `mechanics_user_id_foreign` (`user_id`),
+  PRIMARY KEY (`id`), UNIQUE KEY `mechanics_user_id_unique` (`user_id`),
   CONSTRAINT `mechanics_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -172,4 +172,5 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('2026_12_07_000004_create_work_orders_table', 1),
 ('2026_12_07_000005_create_work_order_items_table', 1),
 ('2026_12_07_000006_create_payments_table', 1),
-('2026_12_07_000007_create_cache_and_jobs_tables', 1);
+('2026_12_07_000007_create_cache_and_jobs_tables', 1),
+('2026_12_13_000001_add_unique_user_id_to_mechanics_table', 2);

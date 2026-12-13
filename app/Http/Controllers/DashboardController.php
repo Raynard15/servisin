@@ -20,7 +20,7 @@ class DashboardController extends Controller
             $workOrders->where('mechanic_id', $mechanicId ?? 0);
         }
 
-        $recentWorkOrders = (clone $workOrders)->with(['vehicle', 'mechanic'])->latest()->take(7)->get();
+        $recentWorkOrders = (clone $workOrders)->with(['vehicle', 'mechanic', 'items.catalogItem'])->latest()->take($user->role === 'mekanik' ? 50 : 7)->get();
         $statusCounts = (clone $workOrders)->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
 
         return view('dashboard', [

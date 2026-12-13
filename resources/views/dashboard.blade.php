@@ -50,18 +50,18 @@
 
 <div class="dash-columns">
     <section>
-        <div class="section-head"><h2>Work order terbaru</h2>@if (in_array(auth()->user()->role, ['admin', 'kasir'], true))<a href="{{ route('work-orders.index') }}">Lihat semua &rarr;</a>@endif</div>
-        <div class="card table-card table-wrap"><table><thead><tr><th>No. WO</th><th>Kendaraan / pelanggan</th><th>Mekanik</th><th>Status</th><th>Total</th></tr></thead><tbody>
+        <div class="section-head"><h2>{{ auth()->user()->role === 'mekanik' ? 'Tugas Work Order Saya' : 'Work order terbaru' }}</h2>@if (in_array(auth()->user()->role, ['admin', 'kasir', 'mekanik'], true))<a href="{{ route('work-orders.index') }}">Lihat semua &rarr;</a>@endif</div>
+        <div class="card table-card table-wrap"><table><thead><tr><th>No. WO</th><th>Kendaraan / pelanggan</th>@if (auth()->user()->role !== 'mekanik')<th>Mekanik</th>@endif<th>Status</th>@if (auth()->user()->role === 'mekanik')<th>Keluhan / item jasa & sparepart</th>@else<th>Total</th>@endif</tr></thead><tbody>
             @forelse ($recentWorkOrders as $workOrder)
                 <tr>
-                    <td>@if (in_array(auth()->user()->role, ['admin', 'kasir'], true))<a class="wo-number" href="{{ route('work-orders.show', $workOrder) }}">{{ $workOrder->wo_number }}</a>@else<span class="wo-number">{{ $workOrder->wo_number }}</span>@endif<span class="subline">{{ $workOrder->created_at?->format('d/m/Y H:i') }}</span></td>
+                    <td><a class="wo-number" href="{{ route('work-orders.show', $workOrder) }}">{{ $workOrder->wo_number }}</a><span class="subline">{{ $workOrder->created_at?->format('d/m/Y H:i') }}</span></td>
                     <td>{{ $workOrder->vehicle->brand_model }}<span class="subline">{{ $workOrder->vehicle->plate_number }} &middot; {{ $workOrder->vehicle->owner_name }}</span></td>
-                    <td>{{ $workOrder->mechanic?->name ?: 'Belum ditentukan' }}</td>
+                    @if (auth()->user()->role !== 'mekanik')<td>{{ $workOrder->mechanic?->name ?: 'Belum ditentukan' }}</td>@endif
                     <td><span class="status status-{{ $workOrder->status }}">{{ str_replace('_', ' ', ucfirst($workOrder->status)) }}</span></td>
-                    <td>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</td>
+                    @if (auth()->user()->role === 'mekanik')<td>{{ $workOrder->complaint ?: 'Tidak ada keluhan' }}<span class="subline">@foreach ($workOrder->items as $item){{ $item->catalogItem->name }} ({{ $item->qty }})@if (!$loop->last), @endif @endforeach</span></td>@else<td>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</td>@endif
                 </tr>
             @empty
-                <tr><td colspan="5"><div class="empty-state">Belum ada work order. Data akan muncul di sini setelah WO pertama dibuat.</div></td></tr>
+                <tr><td colspan="5"><div class="empty-state">{{ auth()->user()->role === 'mekanik' ? 'Belum ada WO yang ditugaskan kepada Anda.' : 'Belum ada work order. Data akan muncul di sini setelah WO pertama dibuat.' }}</div></td></tr>
             @endforelse
         </tbody></table></div>
     </section>
