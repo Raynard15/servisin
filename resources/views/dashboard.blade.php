@@ -26,6 +26,7 @@
     .attention-title { color:#33465d;font-weight:600; }.attention-caption { color:#8995a4;font-size:11px; }.attention-count { color:#102b4e;font-size:18px;font-weight:700; }
     .stock-list { list-style:none;margin:0;padding:0; }.stock-list li { display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f5; }.stock-list li:last-child { border:0;padding-bottom:0; }.stock-name { color:#33465d;font-weight:600; }.stock-code { display:block;color:#8995a4;font-size:11px; }.stock-qty { align-self:center;color:#a75a1b;font-weight:650;white-space:nowrap; }
     .empty-state { padding:24px 12px;text-align:center;color:#8592a3; }
+    .sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
     @media(max-width:950px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.dash-columns{grid-template-columns:1fr;}}
     @media(max-width:560px){.dash-head{align-items:flex-start;flex-direction:column}.stat-grid{gap:9px}.stat-card{padding:14px}.stat-value{font-size:25px}.info-grid{gap:8px}.info-card{align-items:flex-start;flex-direction:column;gap:5px;padding:12px}.date-hide{display:none}}
 </style>
@@ -72,6 +73,31 @@
             <div class="attention-row"><div><div class="attention-title">Belum dibayar</div><div class="attention-caption">Work order dengan tagihan terbuka</div></div><strong class="attention-count">{{ number_format($unpaidCount) }}</strong></div>
             <div class="attention-row"><div><div class="attention-title">Stok menipis</div><div class="attention-caption">Sparepart pada atau di bawah batas minimum</div></div><strong class="attention-count">{{ $lowStockCount }}</strong></div>
         </div>
+        @if (auth()->user()->role === 'admin')
+            <div class="section-head"><h2>Belum ditugaskan ({{ number_format($unassignedWorkOrderCount) }})</h2><a href="{{ route('work-orders.index') }}">Semua WO &rarr;</a></div>
+            <div class="card attention-card">
+                @forelse ($unassignedWorkOrders as $unassignedWorkOrder)
+                    <div class="attention-row" style="display:block">
+                        <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
+                            <span><a class="wo-number" href="{{ route('work-orders.show', $unassignedWorkOrder) }}">{{ $unassignedWorkOrder->wo_number }}</a><span class="subline">{{ $unassignedWorkOrder->vehicle->plate_number }} · {{ $unassignedWorkOrder->vehicle->brand_model }}</span></span>
+                            <span class="status status-{{ $unassignedWorkOrder->status }}">{{ str_replace('_', ' ', ucfirst($unassignedWorkOrder->status)) }}</span>
+                        </div>
+                        @if ($activeMechanics->isNotEmpty())
+                            <form method="POST" action="{{ route('work-orders.assign-mechanic', $unassignedWorkOrder) }}" class="actions" style="margin-top:10px">
+                                @csrf @method('PATCH')
+                                <label class="sr-only" for="mechanic-{{ $unassignedWorkOrder->id }}">Pilih mekanik untuk {{ $unassignedWorkOrder->wo_number }}</label>
+                                <select id="mechanic-{{ $unassignedWorkOrder->id }}" name="mechanic_id" required style="flex:1;min-width:150px"><option value="">Pilih mekanik</option>@foreach ($activeMechanics as $mechanic)<option value="{{ $mechanic->id }}">{{ $mechanic->name }}</option>@endforeach</select>
+                                <button class="primary" type="submit">Tugaskan</button>
+                            </form>
+                        @else
+                            <div class="attention-caption" style="margin-top:8px">Tambahkan atau tautkan akun login mekanik yang aktif di menu Mekanik.</div>
+                        @endif
+                    </div>
+                @empty
+                    <div class="empty-state">Semua work order aktif sudah memiliki mekanik.</div>
+                @endforelse
+            </div>
+        @endif
         <div class="section-head"><h2>Stok perlu dicek</h2>@if (auth()->user()->role === 'admin')<a href="{{ route('admin.catalog-items.index') }}">Katalog &rarr;</a>@endif</div>
         <div class="card">
             @forelse ($lowStockItems as $item)

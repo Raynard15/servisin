@@ -15,4 +15,5 @@ class WorkOrder extends Model
     public function cashier(): BelongsTo { return $this->belongsTo(User::class, 'cashier_id'); }
     public function items(): HasMany { return $this->hasMany(WorkOrderItem::class); }
     public function payments(): HasMany { return $this->hasMany(Payment::class); }
+    public function statusHistories(): HasMany { return $this->hasMany(WorkOrderStatusHistory::class); }
 }

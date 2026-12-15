@@ -40,13 +40,14 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');
         Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('work-orders.show');
     });
-    Route::middleware('role:admin,mekanik')->patch('/work-orders/{workOrder}/status', [WorkOrderController::class, 'updateStatus'])->name('work-orders.status');
+    Route::middleware('role:admin,kasir,mekanik')->patch('/work-orders/{workOrder}/status', [WorkOrderController::class, 'updateStatus'])->name('work-orders.status');
+    Route::middleware('role:admin')->patch('/work-orders/{workOrder}/mechanic', [WorkOrderController::class, 'assignMechanic'])->name('work-orders.assign-mechanic');
 
     Route::middleware('role:admin')->group(function (): void {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
-        Route::resource('/admin/mechanics', MechanicController::class)->except('destroy')->names('admin.mechanics');
-        Route::resource('/admin/vehicles', VehicleController::class)->except('destroy')->names('admin.vehicles');
-        Route::resource('/admin/catalog-items', CatalogItemController::class)->except('destroy')->names('admin.catalog-items');
+        Route::resource('/admin/mechanics', MechanicController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.mechanics');
+        Route::resource('/admin/vehicles', VehicleController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.vehicles');
+        Route::resource('/admin/catalog-items', CatalogItemController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.catalog-items');
     });
     Route::middleware('role:kasir')->get('/kasir/dashboard', [DashboardController::class, 'index'])->name('kasir.dashboard');
     Route::middleware('role:mekanik')->get('/mekanik/dashboard', [DashboardController::class, 'index'])->name('mekanik.dashboard');

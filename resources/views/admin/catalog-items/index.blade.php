@@ -5,5 +5,5 @@
 <div class="card table-wrap"><table><thead><tr><th>Kode</th><th>Jenis</th><th>Nama</th><th>Harga jual</th><th>Stok</th><th>Status</th><th></th></tr></thead><tbody>
 @forelse ($items as $item)<tr><td>{{ $item->code }}</td><td>{{ $item->type === 'service' ? 'Jasa' : 'Sparepart' }}</td><td>{{ $item->name }}</td><td>Rp {{ number_format((float) $item->selling_price, 0, ',', '.') }}</td><td>{{ $item->type === 'part' ? $item->stock.' '.$item->unit : '—' }}</td><td>{{ $item->is_active ? 'Aktif' : 'Nonaktif' }}</td><td><a href="{{ route('admin.catalog-items.edit', $item) }}">Edit</a></td></tr>
 @empty <tr><td colspan="7" class="muted">Belum ada item katalog.</td></tr> @endforelse
-</tbody></table>{{ $items->links('pagination::simple-default') }}</div>
+</tbody></table>{{ $items->links('components.pagination') }}</div>
 @endsection

@@ -22,6 +22,11 @@ class DashboardController extends Controller
 
         $recentWorkOrders = (clone $workOrders)->with(['vehicle', 'mechanic', 'items.catalogItem'])->latest()->take($user->role === 'mekanik' ? 50 : 7)->get();
         $statusCounts = (clone $workOrders)->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
+        $unassignedQuery = WorkOrder::whereNull('mechanic_id')->whereIn('status', ['antre', 'dikerjakan', 'menunggu_part']);
+        $unassignedWorkOrderCount = $user->role === 'admin' ? (clone $unassignedQuery)->count() : 0;
+        $unassignedWorkOrders = $user->role === 'admin'
+            ? (clone $unassignedQuery)->with('vehicle')->oldest()->take(5)->get()
+            : collect();
 
         return view('dashboard', [
             'title' => match ($user->role) {
@@ -42,6 +47,11 @@ class DashboardController extends Controller
             'lowStockItems' => CatalogItem::where('type', 'part')->where('is_active', true)
                 ->whereColumn('stock', '<=', 'min_stock')->orderBy('stock')->take(5)->get(),
             'recentWorkOrders' => $recentWorkOrders,
+            'unassignedWorkOrderCount' => $unassignedWorkOrderCount,
+            'unassignedWorkOrders' => $unassignedWorkOrders,
+            'activeMechanics' => $user->role === 'admin'
+                ? Mechanic::where('is_active', true)->whereHas('user', fn ($query) => $query->where('is_active', true))->orderBy('name')->get()
+                : collect(),
         ]);
     }
 }
