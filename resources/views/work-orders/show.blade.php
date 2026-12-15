@@ -8,7 +8,18 @@
             <button class="primary" type="button" disabled title="Fungsi pembayaran akan tersedia pada tahap berikutnya">Bayar (segera hadir)</button>
         </div>
     @endif
-    @if (in_array(auth()->user()->role, ['admin', 'mekanik'], true) && !in_array($workOrder->status, ['selesai', 'batal'], true))
+    @if (auth()->user()->role === 'admin')
+        <div class="attention-row" style="margin-bottom:14px;padding:12px;background:#fff8ef;border:1px solid #f4d7b8;border-radius:8px">
+            <div><strong class="attention-title">Koreksi status admin</strong><div class="attention-caption">Alasan wajib diisi dan akan masuk ke riwayat WO.</div></div>
+        </div>
+        <form method="POST" action="{{ route('work-orders.status', $workOrder) }}" class="actions" style="margin-bottom:14px">
+            @csrf @method('PATCH')
+            <label for="admin-status">Status yang benar</label>
+            <select id="admin-status" name="status" required>@foreach (['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'] as $statusOption)@if ($statusOption !== $workOrder->status)<option value="{{ $statusOption }}" @selected(old('status') === $statusOption)>{{ str_replace('_', ' ', ucfirst($statusOption)) }}</option>@endif @endforeach</select>
+            <label for="correction_reason">Alasan koreksi</label><textarea id="correction_reason" name="correction_reason" rows="2" required maxlength="1000" style="width:100%;padding:10px;border:1px solid #cbd2dd;border-radius:8px;font:inherit">{{ old('correction_reason') }}</textarea>
+            <button class="primary" type="submit">Koreksi status</button>
+        </form>
+    @elseif (in_array(auth()->user()->role, ['kasir', 'mekanik'], true) && !in_array($workOrder->status, ['selesai', 'batal'], true))
         @php($nextStatuses = ['antre' => ['dikerjakan', 'batal'], 'dikerjakan' => ['menunggu_part', 'selesai', 'batal'], 'menunggu_part' => ['dikerjakan', 'batal']][$workOrder->status] ?? [])
         <form method="POST" action="{{ route('work-orders.status', $workOrder) }}" class="actions" style="margin-bottom:14px">
             @csrf @method('PATCH')
@@ -34,4 +45,14 @@
 <tr><th colspan="4">Total sparepart</th><th>Rp {{ number_format((float) $workOrder->total_part, 0, ',', '.') }}</th></tr>
 <tr><th colspan="4">Grand total</th><th>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</th></tr>
 </tfoot></table></div>
+@if ($workOrder->statusHistories->isNotEmpty())
+    <section class="card" style="margin-top:18px">
+        <h2 style="font-size:1.1rem;margin-top:0">Riwayat status</h2>
+        <div class="table-wrap"><table><thead><tr><th>Perubahan</th><th>Oleh</th><th>Waktu</th><th>Catatan</th></tr></thead><tbody>
+            @foreach ($workOrder->statusHistories->sortByDesc('created_at') as $history)
+                <tr><td>{{ str_replace('_', ' ', ucfirst($history->from_status)) }} → {{ str_replace('_', ' ', ucfirst($history->to_status)) }}</td><td>{{ $history->changedBy?->name ?? 'Akun dihapus' }}</td><td>{{ $history->created_at?->format('d/m/Y H:i') }}</td><td>{{ $history->reason ?: '—' }}</td></tr>
+            @endforeach
+        </tbody></table></div>
+    </section>
+@endif
 @endsection

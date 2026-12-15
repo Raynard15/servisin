@@ -6,5 +6,5 @@
 @forelse ($mechanics as $mechanic)
 <tr><td>{{ $mechanic->name }}</td><td>{{ $mechanic->phone ?: '—' }}</td><td>{{ $mechanic->user?->email ?: 'Belum ditautkan' }}</td><td>{{ $mechanic->commission_rate }}%</td><td>{{ $mechanic->is_active ? 'Aktif' : 'Nonaktif' }}</td><td><a href="{{ route('admin.mechanics.edit', $mechanic) }}">Edit</a></td></tr>
 @empty <tr><td colspan="6" class="muted">Belum ada data mekanik.</td></tr> @endforelse
-</tbody></table>{{ $mechanics->links('pagination::simple-default') }}</div>
+</tbody></table>{{ $mechanics->links('components.pagination') }}</div>
 @endsection

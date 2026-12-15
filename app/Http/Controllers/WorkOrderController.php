@@ -6,6 +6,7 @@ use App\Models\CatalogItem;
 use App\Models\Mechanic;
 use App\Models\Vehicle;
 use App\Models\WorkOrder;
+use App\Models\WorkOrderStatusHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,8 +34,16 @@ class WorkOrderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['vehicle_mode' => $request->input('vehicle_mode', 'existing')]);
+
         $data = $request->validate([
-            'vehicle_id' => ['required', 'integer', 'exists:vehicles,id'],
+            'vehicle_mode' => ['required', Rule::in(['existing', 'new'])],
+            'vehicle_id' => ['required_if:vehicle_mode,existing', 'nullable', 'integer', 'exists:vehicles,id'],
+            'plate_number' => ['required_if:vehicle_mode,new', 'nullable', 'string', 'max:255', Rule::unique('vehicles', 'plate_number')],
+            'brand_model' => ['required_if:vehicle_mode,new', 'nullable', 'string', 'max:255'],
+            'vehicle_type' => ['required_if:vehicle_mode,new', 'nullable', Rule::in(['motor', 'mobil'])],
+            'owner_name' => ['required_if:vehicle_mode,new', 'nullable', 'string', 'max:255'],
+            'owner_phone' => ['nullable', 'string', 'max:30'],
             'mechanic_id' => ['nullable', 'integer', Rule::exists('mechanics', 'id')->where('is_active', true)],
             'complaint' => ['nullable', 'string', 'max:5000'],
             'odometer' => ['nullable', 'integer', 'min:0'],
@@ -84,9 +93,19 @@ class WorkOrderController extends Controller
         }
 
         $workOrder = DB::transaction(function () use ($data, $lines, $serviceCents, $partCents, $request): WorkOrder {
+            $vehicleId = $data['vehicle_mode'] === 'new'
+                ? Vehicle::create([
+                    'plate_number' => $data['plate_number'],
+                    'brand_model' => $data['brand_model'],
+                    'vehicle_type' => $data['vehicle_type'],
+                    'owner_name' => $data['owner_name'],
+                    'owner_phone' => $data['owner_phone'] ?? null,
+                ])->id
+                : $data['vehicle_id'];
+
             $workOrder = WorkOrder::create([
                 'wo_number' => 'TMP-'.Str::uuid(),
-                'vehicle_id' => $data['vehicle_id'],
+                'vehicle_id' => $vehicleId,
                 'mechanic_id' => $data['mechanic_id'] ?? null,
                 'cashier_id' => $request->user()->id,
                 'complaint' => $data['complaint'] ?? null,
@@ -111,25 +130,76 @@ class WorkOrderController extends Controller
     public function show(WorkOrder $workOrder): View
     {
         $this->authorizeWorkOrder($workOrder);
-        return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem'])]);
+        return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem', 'statusHistories.changedBy'])]);
     }
 
     public function updateStatus(Request $request, WorkOrder $workOrder): RedirectResponse
     {
-        abort_unless(in_array($request->user()->role, ['admin', 'mekanik'], true), 403);
-        $data = $request->validate(['status' => ['required', Rule::in(['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'])]]);
+        abort_unless(in_array($request->user()->role, ['admin', 'kasir', 'mekanik'], true), 403);
+        $isAdmin = $request->user()->role === 'admin';
+        $rules = ['status' => ['required', Rule::in(['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'])]];
+        if ($isAdmin) {
+            $rules['correction_reason'] = ['required', 'string', 'max:1000'];
+        }
+        $data = $request->validate($rules);
         $allowed = ['antre' => ['dikerjakan', 'batal'], 'dikerjakan' => ['menunggu_part', 'selesai', 'batal'], 'menunggu_part' => ['dikerjakan', 'batal'], 'selesai' => [], 'batal' => []];
-        $changed = DB::transaction(function () use ($workOrder, $data, $allowed, $request): bool {
+        $result = DB::transaction(function () use ($workOrder, $data, $allowed, $request, $isAdmin): string {
             $lockedWorkOrder = WorkOrder::whereKey($workOrder->getKey())->lockForUpdate()->firstOrFail();
             $this->authorizeWorkOrder($lockedWorkOrder);
-            if (!in_array($data['status'], $allowed[$lockedWorkOrder->status] ?? [], true)) return false;
-            $lockedWorkOrder->update(['status' => $data['status'], 'completed_at' => $data['status'] === 'selesai' ? now() : $lockedWorkOrder->completed_at]);
-            return true;
+            if ($data['status'] === $lockedWorkOrder->status) return 'same';
+
+            $isNormalTransition = in_array($data['status'], $allowed[$lockedWorkOrder->status] ?? [], true);
+            if (! $isAdmin && ! $isNormalTransition) return 'invalid';
+
+            $previousStatus = $lockedWorkOrder->status;
+            $lockedWorkOrder->update([
+                'status' => $data['status'],
+                'completed_at' => $data['status'] === 'selesai' ? now() : null,
+            ]);
+            WorkOrderStatusHistory::create([
+                'work_order_id' => $lockedWorkOrder->id,
+                'user_id' => $request->user()->id,
+                'from_status' => $previousStatus,
+                'to_status' => $data['status'],
+                'reason' => $isAdmin ? ($data['correction_reason'] ?? null) : null,
+            ]);
+            return 'changed';
         });
-        if (! $changed) {
-            return back()->withErrors(['status' => 'Perubahan status tersebut tidak diizinkan. Periksa status WO saat ini.']);
+        if ($result !== 'changed') {
+            return back()->withErrors(['status' => 'Status tujuan sama dengan status saat ini atau transisi tersebut tidak diizinkan.']);
         }
         return back()->with('status', 'Status work order berhasil diperbarui.');
+    }
+
+    public function assignMechanic(Request $request, WorkOrder $workOrder): RedirectResponse
+    {
+        $data = $request->validate([
+            'mechanic_id' => ['required', 'integer', Rule::exists('mechanics', 'id')->where('is_active', true)],
+        ]);
+
+        $mechanicCanLogIn = Mechanic::whereKey($data['mechanic_id'])
+            ->where('is_active', true)
+            ->whereHas('user', fn ($query) => $query->where('is_active', true))
+            ->exists();
+        if (! $mechanicCanLogIn) {
+            return back()->withErrors(['mechanic_id' => 'Pilih mekanik aktif yang memiliki akun login aktif.'])->withInput();
+        }
+
+        $assigned = DB::transaction(function () use ($workOrder, $data): bool {
+            $lockedWorkOrder = WorkOrder::whereKey($workOrder->getKey())->lockForUpdate()->firstOrFail();
+            if ($lockedWorkOrder->mechanic_id !== null || in_array($lockedWorkOrder->status, ['selesai', 'batal'], true)) {
+                return false;
+            }
+
+            $lockedWorkOrder->update(['mechanic_id' => $data['mechanic_id']]);
+            return true;
+        });
+
+        if (! $assigned) {
+            return back()->withErrors(['mechanic_id' => 'WO ini sudah ditugaskan atau tidak lagi aktif.'])->withInput();
+        }
+
+        return back()->with('status', 'WO berhasil ditugaskan kepada mekanik.');
     }
 
     private function authorizeWorkOrder(WorkOrder $workOrder): void

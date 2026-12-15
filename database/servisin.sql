@@ -102,6 +102,20 @@ CREATE TABLE `work_orders` (
   CONSTRAINT `work_orders_cashier_id_foreign` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `work_order_status_histories` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `work_order_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+  `from_status` VARCHAR(30) NOT NULL,
+  `to_status` VARCHAR(30) NOT NULL,
+  `reason` TEXT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`id`), KEY `work_order_status_histories_work_order_id_foreign` (`work_order_id`), KEY `work_order_status_histories_user_id_foreign` (`user_id`),
+  CONSTRAINT `work_order_status_histories_work_order_id_foreign` FOREIGN KEY (`work_order_id`) REFERENCES `work_orders` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `work_order_status_histories_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `work_order_items` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `work_order_id` BIGINT UNSIGNED NOT NULL,
@@ -173,4 +187,5 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('2026_12_07_000005_create_work_order_items_table', 1),
 ('2026_12_07_000006_create_payments_table', 1),
 ('2026_12_07_000007_create_cache_and_jobs_tables', 1),
-('2026_12_13_000001_add_unique_user_id_to_mechanics_table', 2);
+('2026_12_13_000001_add_unique_user_id_to_mechanics_table', 2),
+('2026_12_15_000001_create_work_order_status_histories_table', 3);

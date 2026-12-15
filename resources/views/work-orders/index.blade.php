@@ -6,5 +6,5 @@
 @forelse ($workOrders as $workOrder)
 <tr><td>{{ $workOrder->wo_number }}</td><td>{{ $workOrder->vehicle->plate_number }} — {{ $workOrder->vehicle->brand_model }}</td><td>{{ $workOrder->vehicle->owner_name }}</td><td>{{ $workOrder->mechanic?->name ?: 'Belum ditentukan' }}</td><td>{{ str_replace('_', ' ', ucfirst($workOrder->status)) }}</td><td>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</td><td><a href="{{ route('work-orders.show', $workOrder) }}">Detail</a></td></tr>
 @empty <tr><td colspan="7" class="muted">Belum ada work order.</td></tr> @endforelse
-</tbody></table>{{ $workOrders->links('pagination::simple-default') }}</div>
+</tbody></table>{{ $workOrders->links('components.pagination') }}</div>
 @endsection
