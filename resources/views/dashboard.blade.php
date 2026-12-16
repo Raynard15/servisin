@@ -70,8 +70,8 @@
     <aside>
         <div class="section-head"><h2>Perlu perhatian</h2></div>
         <div class="card attention-card">
-            <div class="attention-row"><div><div class="attention-title">Belum dibayar</div><div class="attention-caption">Work order dengan tagihan terbuka</div></div><strong class="attention-count">{{ number_format($unpaidCount) }}</strong></div>
-            <div class="attention-row"><div><div class="attention-title">Stok menipis</div><div class="attention-caption">Sparepart pada atau di bawah batas minimum</div></div><strong class="attention-count">{{ $lowStockCount }}</strong></div>
+            <div class="attention-row attention-unpaid"><div><div class="attention-title">Belum dibayar</div><div class="attention-caption">Work order dengan tagihan terbuka</div></div><strong class="attention-count">{{ number_format($unpaidCount) }}</strong></div>
+            <div class="attention-row attention-stock"><div><div class="attention-title">Stok menipis</div><div class="attention-caption">Sparepart pada atau di bawah batas minimum</div></div><strong class="attention-count">{{ $lowStockCount }}</strong></div>
         </div>
         @if (auth()->user()->role === 'admin')
             <div class="section-head"><h2>Belum ditugaskan ({{ number_format($unassignedWorkOrderCount) }})</h2><a href="{{ route('work-orders.index') }}">Semua WO &rarr;</a></div>
