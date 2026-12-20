@@ -38,19 +38,19 @@
         <div><span class="muted">Keluhan</span><br>{{ $workOrder->complaint ?: '—' }}</div>
     </div>
 </div>
-<div class="card table-wrap"><table><thead><tr><th>Item</th><th>Jenis</th><th>Jumlah WO</th><th>Stok inventory saat ini</th><th>Harga satuan</th><th>Subtotal</th></tr></thead><tbody>
-@foreach ($workOrder->items as $line)<tr><td>{{ $line->catalogItem->code }} — {{ $line->catalogItem->name }}</td><td>{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }}</td><td>{{ $line->qty }} {{ $line->catalogItem->unit }}</td><td>{{ $line->item_type === 'part' ? $line->catalogItem->stock.' '.$line->catalogItem->unit : '—' }}</td><td>Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</td><td>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>@endforeach
+<div class="card table-wrap"><table><thead><tr><th>Item</th><th>Jenis</th><th>Jumlah</th><th>Harga satuan</th><th>Subtotal</th></tr></thead><tbody>
+@foreach ($workOrder->items as $line)<tr><td>{{ $line->catalogItem->code }} — {{ $line->catalogItem->name }}</td><td>{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }}</td><td>{{ $line->qty }} {{ $line->catalogItem->unit }}</td><td>Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</td><td>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>@endforeach
 </tbody><tfoot>
-<tr><th colspan="5">Total jasa</th><th>Rp {{ number_format((float) $workOrder->total_service, 0, ',', '.') }}</th></tr>
-<tr><th colspan="5">Total sparepart</th><th>Rp {{ number_format((float) $workOrder->total_part, 0, ',', '.') }}</th></tr>
-<tr><th colspan="5">Grand total</th><th>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</th></tr>
+<tr><th colspan="4">Total jasa</th><th>Rp {{ number_format((float) $workOrder->total_service, 0, ',', '.') }}</th></tr>
+<tr><th colspan="4">Total sparepart</th><th>Rp {{ number_format((float) $workOrder->total_part, 0, ',', '.') }}</th></tr>
+<tr><th colspan="4">Grand total</th><th>Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</th></tr>
 </tfoot></table></div>
 @if ($workOrder->statusHistories->isNotEmpty())
     <section class="card" style="margin-top:18px">
         <h2 style="font-size:1.1rem;margin-top:0">Riwayat status</h2>
         <div class="table-wrap"><table><thead><tr><th>Perubahan</th><th>Oleh</th><th>Waktu</th><th>Catatan</th></tr></thead><tbody>
             @foreach ($workOrder->statusHistories->sortByDesc('created_at') as $history)
-                <tr><td>{{ str_replace('_', ' ', ucfirst($history->from_status)) }} → {{ str_replace('_', ' ', ucfirst($history->to_status)) }}</td><td>{{ $history->changedBy?->name ?? 'Sistem inventory' }}</td><td>{{ $history->created_at?->format('d/m/Y H:i') }}</td><td>{{ $history->reason ?: '—' }}</td></tr>
+                <tr><td>{{ str_replace('_', ' ', ucfirst($history->from_status)) }} → {{ str_replace('_', ' ', ucfirst($history->to_status)) }}</td><td>{{ $history->changedBy?->name ?? 'Akun dihapus' }}</td><td>{{ $history->created_at?->format('d/m/Y H:i') }}</td><td>{{ $history->reason ?: '—' }}</td></tr>
             @endforeach
         </tbody></table></div>
     </section>

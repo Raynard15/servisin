@@ -27,13 +27,7 @@
                 <div class="sidebar-label sidebar-label-spaced">DATA BENGKEL</div>
                 <a class="{{ request()->routeIs('admin.mechanics.*') ? 'active' : '' }}" href="{{ route('admin.mechanics.index') }}">Mekanik</a>
                 <a class="{{ request()->routeIs('admin.vehicles.*') ? 'active' : '' }}" href="{{ route('admin.vehicles.index') }}">Kendaraan</a>
-                <details class="sidebar-dropdown" @if (request()->routeIs('admin.catalog-items.*', 'admin.services.*')) open @endif>
-                    <summary class="{{ request()->routeIs('admin.catalog-items.*', 'admin.services.*') ? 'active' : '' }}">Inventory</summary>
-                    <div class="sidebar-submenu">
-                        <a class="{{ request()->routeIs('admin.catalog-items.*') ? 'active' : '' }}" href="{{ route('admin.catalog-items.index') }}">Sparepart</a>
-                        <a class="{{ request()->routeIs('admin.services.*') ? 'active' : '' }}" href="{{ route('admin.services.index') }}">Jasa</a>
-                    </div>
-                </details>
+                <a class="{{ request()->routeIs('admin.catalog-items.*') ? 'active' : '' }}" href="{{ route('admin.catalog-items.index') }}">Katalog</a>
             @endif
         </nav>
 

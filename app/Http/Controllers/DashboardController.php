@@ -6,7 +6,6 @@ use App\Models\CatalogItem;
 use App\Models\Mechanic;
 use App\Models\Vehicle;
 use App\Models\WorkOrder;
-use App\Services\InventoryWorkOrderSynchronizer;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -14,7 +13,6 @@ class DashboardController extends Controller
     public function index(): View
     {
         $user = request()->user();
-        app(InventoryWorkOrderSynchronizer::class)->sync(null, 'Status diselaraskan otomatis dengan stok inventory saat dashboard dibuka.');
         $workOrders = WorkOrder::query();
 
         if ($user->role === 'mekanik') {

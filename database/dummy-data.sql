@@ -62,13 +62,6 @@ INSERT INTO catalog_items (code, type, name, unit, cost_price, selling_price, st
 ('PRT-VBELT-DAI', 'part', 'V-belt Daytona skuter matik', 'pcs', 138000, 178000, 3, 2, 1, NOW(), NOW())
 ON DUPLICATE KEY UPDATE type = VALUES(type), name = VALUES(name), unit = VALUES(unit), cost_price = VALUES(cost_price), selling_price = VALUES(selling_price), min_stock = VALUES(min_stock), is_active = VALUES(is_active), updated_at = NOW();
 
--- Catat stok awal katalog demo yang belum memiliki riwayat pergerakan.
-INSERT INTO inventory_movements (catalog_item_id, user_id, work_order_id, type, quantity, stock_before, stock_after, note, created_at, updated_at)
-SELECT c.id, NULL, NULL, 'in', c.stock, 0, c.stock, 'Stok awal data demo.', NOW(), NOW()
-FROM catalog_items c
-WHERE c.type = 'part' AND c.stock > 0
-  AND NOT EXISTS (SELECT 1 FROM inventory_movements im WHERE im.catalog_item_id = c.id);
-
 -- Contoh WO dengan beberapa status agar ringkasan dashboard terisi.
 INSERT INTO work_orders (wo_number, vehicle_id, mechanic_id, cashier_id, complaint, odometer, status, payment_status, payment_method, total_service, total_part, grand_total, mechanic_commission, completed_at, created_at, updated_at)
 SELECT d.wo_number, v.id, m.id, u.id, d.complaint, d.odometer, d.status, d.payment_status, d.payment_method, d.total_service, d.total_part, d.grand_total, 0,

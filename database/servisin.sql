@@ -132,24 +132,6 @@ CREATE TABLE `work_order_items` (
   CONSTRAINT `work_order_items_catalog_item_id_foreign` FOREIGN KEY (`catalog_item_id`) REFERENCES `catalog_items` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `inventory_movements` (
-  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `catalog_item_id` BIGINT UNSIGNED NOT NULL,
-  `user_id` BIGINT UNSIGNED NULL DEFAULT NULL,
-  `work_order_id` BIGINT UNSIGNED NULL DEFAULT NULL,
-  `type` VARCHAR(30) NOT NULL,
-  `quantity` INT UNSIGNED NOT NULL,
-  `stock_before` INT UNSIGNED NOT NULL,
-  `stock_after` INT UNSIGNED NOT NULL,
-  `note` VARCHAR(1000) NULL DEFAULT NULL,
-  `created_at` TIMESTAMP NULL DEFAULT NULL,
-  `updated_at` TIMESTAMP NULL DEFAULT NULL,
-  PRIMARY KEY (`id`), KEY `inventory_movements_catalog_item_id_created_at_index` (`catalog_item_id`, `created_at`), KEY `inventory_movements_work_order_id_type_index` (`work_order_id`, `type`),
-  CONSTRAINT `inventory_movements_catalog_item_id_foreign` FOREIGN KEY (`catalog_item_id`) REFERENCES `catalog_items` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `inventory_movements_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `inventory_movements_work_order_id_foreign` FOREIGN KEY (`work_order_id`) REFERENCES `work_orders` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `payments` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `work_order_id` BIGINT UNSIGNED NOT NULL,
@@ -195,10 +177,6 @@ INSERT INTO `work_order_items` (`work_order_id`, `catalog_item_id`, `item_type`,
 (1, 1, 'service', 1, 25000.00, 0.00, 25000.00, NOW(), NOW()),
 (1, 2, 'part', 1, 60000.00, 45000.00, 60000.00, NOW(), NOW());
 
-INSERT INTO `inventory_movements` (`catalog_item_id`, `user_id`, `work_order_id`, `type`, `quantity`, `stock_before`, `stock_after`, `note`, `created_at`, `updated_at`)
-SELECT `id`, NULL, NULL, 'in', `stock`, 0, `stock`, 'Stok awal saat database demo diimpor.', NOW(), NOW()
-FROM `catalog_items` WHERE `type` = 'part' AND `stock` > 0;
-
 -- Tandai migrasi sebagai sudah diterapkan agar `php artisan migrate` setelah import tidak membuat ulang tabel.
 INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('0001_01_01_000000_create_users_table', 1),
@@ -210,5 +188,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('2026_12_07_000006_create_payments_table', 1),
 ('2026_12_07_000007_create_cache_and_jobs_tables', 1),
 ('2026_12_13_000001_add_unique_user_id_to_mechanics_table', 2),
-('2026_12_15_000001_create_work_order_status_histories_table', 3),
-('2026_12_20_000001_create_inventory_movements_table', 4);
+('2026_12_15_000001_create_work_order_status_histories_table', 3);
