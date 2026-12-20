@@ -27,11 +27,11 @@
     <label for="odometer">Kilometer kendaraan (opsional)</label><input id="odometer" name="odometer" type="number" min="0" step="1" value="{{ old('odometer') }}">
 
     <h2 style="font-size:1.2rem;margin:26px 0 8px">Jasa dan sparepart</h2>
-    <p class="muted">Harga diambil dari katalog saat work order dibuat.</p>
+    <p class="muted">Harga diambil dari inventory saat work order dibuat.</p>
     <div id="item-rows">
         @foreach (old('items', [['catalog_item_id' => '', 'qty' => 1]]) as $index => $oldItem)
             <div class="item-row" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e9edf2">
-                <div style="flex:1;min-width:240px"><label>Item katalog</label><select class="catalog-select" name="items[{{ $index }}][catalog_item_id]" required><option value="">Pilih jasa/sparepart</option>@foreach ($catalogItems as $item)<option value="{{ $item->id }}" @selected((string) ($oldItem['catalog_item_id'] ?? '') === (string) $item->id)>{{ $item->code }} — {{ $item->name }} ({{ $item->type === 'service' ? 'Jasa' : 'Sparepart' }}, Rp {{ number_format((float) $item->selling_price, 0, ',', '.') }})</option>@endforeach</select></div>
+                <div style="flex:1;min-width:240px"><label>Item inventory</label><select class="catalog-select" name="items[{{ $index }}][catalog_item_id]" required><option value="">Pilih jasa/sparepart</option>@foreach ($catalogItems as $item)<option value="{{ $item->id }}" @selected((string) ($oldItem['catalog_item_id'] ?? '') === (string) $item->id)>{{ $item->code }} — {{ $item->name }} ({{ $item->type === 'service' ? 'Jasa' : 'Sparepart' }}@if ($item->type === 'part'), stok {{ $item->stock }} {{ $item->unit }}@endif, Rp {{ number_format((float) $item->selling_price, 0, ',', '.') }})</option>@endforeach</select></div>
                 <div style="width:130px"><label>Jumlah</label><input name="items[{{ $index }}][qty]" type="number" min="1" max="100000" value="{{ $oldItem['qty'] ?? 1 }}" required></div>
                 <button class="remove-row" type="button">Hapus</button>
             </div>
@@ -65,7 +65,7 @@
         const row = document.createElement('div');
         row.className = 'item-row';
         row.style.cssText = 'display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e9edf2';
-        row.innerHTML = `<div style="flex:1;min-width:240px"><label>Item katalog</label><select class="catalog-select" name="items[${nextIndex}][catalog_item_id]" required>${rows.querySelector('.catalog-select').innerHTML}</select></div><div style="width:130px"><label>Jumlah</label><input name="items[${nextIndex}][qty]" type="number" min="1" max="100000" value="1" required></div><button class="remove-row" type="button">Hapus</button>`;
+        row.innerHTML = `<div style="flex:1;min-width:240px"><label>Item inventory</label><select class="catalog-select" name="items[${nextIndex}][catalog_item_id]" required>${rows.querySelector('.catalog-select').innerHTML}</select></div><div style="width:130px"><label>Jumlah</label><input name="items[${nextIndex}][qty]" type="number" min="1" max="100000" value="1" required></div><button class="remove-row" type="button">Hapus</button>`;
         rows.appendChild(row);
         nextIndex++;
     });

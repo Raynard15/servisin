@@ -46,7 +46,7 @@
 <section class="info-grid" aria-label="Ringkasan data bengkel">
     <div class="info-card"><span>Kendaraan pelanggan</span><strong>{{ number_format($vehicleCount) }}</strong></div>
     <div class="info-card"><span>Mekanik aktif</span><strong>{{ number_format($mechanicCount) }}</strong></div>
-    <div class="info-card"><span>Item katalog aktif</span><strong>{{ number_format($catalogCount) }}</strong></div>
+    <div class="info-card"><span>Item inventory aktif</span><strong>{{ number_format($catalogCount) }}</strong></div>
 </section>
 
 <div class="dash-columns">
@@ -98,10 +98,10 @@
                 @endforelse
             </div>
         @endif
-        <div class="section-head"><h2>Stok perlu dicek</h2>@if (auth()->user()->role === 'admin')<a href="{{ route('admin.catalog-items.index') }}">Katalog &rarr;</a>@endif</div>
+        <div class="section-head"><h2>Stok perlu dicek</h2>@if (auth()->user()->role === 'admin')<a href="{{ route('admin.catalog-items.index') }}">Inventory &rarr;</a>@endif</div>
         <div class="card">
             @forelse ($lowStockItems as $item)
-                <ul class="stock-list"><li><span><span class="stock-name">{{ $item->name }}</span><span class="stock-code">{{ $item->code }}</span></span><span class="stock-qty">{{ $item->stock }} {{ $item->unit }}</span></li></ul>
+                <ul class="stock-list"><li><span><span class="stock-name">{{ $item->name }}</span><span class="stock-code">{{ $item->code }}</span>@if (auth()->user()->role === 'admin')<a class="stock-code" href="{{ route('admin.catalog-items.stock', $item) }}">Kelola stok</a>@endif</span><span class="stock-qty">{{ $item->stock }} {{ $item->unit }}</span></li></ul>
             @empty
                 <div class="empty-state">Tidak ada sparepart yang perlu restock.</div>
             @endforelse

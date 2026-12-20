@@ -6,6 +6,7 @@ use App\Http\Controllers\WorkOrderController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CatalogItemController;
 use App\Http\Controllers\Admin\MechanicController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\DashboardController;
 
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('role:admin')->group(function (): void {
         Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+        Route::resource('/admin/services', ServiceController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.services');
+        Route::get('/admin/catalog-items/{catalog_item}/stock', [CatalogItemController::class, 'stock'])->name('admin.catalog-items.stock');
+        Route::post('/admin/catalog-items/{catalog_item}/stock-movements', [CatalogItemController::class, 'moveStock'])->name('admin.catalog-items.stock-movements.store');
         Route::resource('/admin/mechanics', MechanicController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.mechanics');
         Route::resource('/admin/vehicles', VehicleController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.vehicles');
         Route::resource('/admin/catalog-items', CatalogItemController::class)->only(['index', 'create', 'store', 'edit', 'update'])->names('admin.catalog-items');

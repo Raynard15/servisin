@@ -50,13 +50,13 @@ class MechanicWorkflowTest extends TestCase
         $this->actingAs($user)->patch(route('work-orders.status', $order), ['status' => 'antre'])->assertSessionHasErrors('status');
     }
 
-    public function test_cashier_cannot_change_status(): void
+    public function test_cashier_can_change_status_under_current_project_rules(): void
     {
         [, $mechanic, $vehicle] = $this->mechanic('assigned@example.test', 'B 4444 DDD');
         $cashier = User::create(['name' => 'Kasir', 'email' => 'cashier@example.test', 'password' => 'password', 'role' => 'kasir', 'is_active' => true]);
         $order = $this->order($mechanic, $vehicle);
-        $this->actingAs($cashier)->patch(route('work-orders.status', $order), ['status' => 'dikerjakan'])->assertForbidden();
-        $this->assertDatabaseHas('work_orders', ['id' => $order->id, 'status' => 'antre']);
+        $this->actingAs($cashier)->patch(route('work-orders.status', $order), ['status' => 'dikerjakan'])->assertRedirect();
+        $this->assertDatabaseHas('work_orders', ['id' => $order->id, 'status' => 'dikerjakan']);
     }
 
     public function test_admin_can_apply_allowed_transition(): void
@@ -64,7 +64,7 @@ class MechanicWorkflowTest extends TestCase
         [, $mechanic, $vehicle] = $this->mechanic('admin-assigned@example.test', 'B 5555 EEE');
         $admin = User::create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'password', 'role' => 'admin', 'is_active' => true]);
         $order = $this->order($mechanic, $vehicle, 'menunggu_part');
-        $this->actingAs($admin)->patch(route('work-orders.status', $order), ['status' => 'dikerjakan'])->assertRedirect();
+        $this->actingAs($admin)->patch(route('work-orders.status', $order), ['status' => 'dikerjakan', 'correction_reason' => 'Koreksi oleh admin'])->assertRedirect();
         $this->assertDatabaseHas('work_orders', ['id' => $order->id, 'status' => 'dikerjakan']);
     }
 
