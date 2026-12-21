@@ -28,6 +28,7 @@ class WorkOrderController extends Controller
         if (request()->user()->role === 'mekanik') $workOrders->where('mechanic_id', request()->user()->mechanicProfile?->id ?? 0);
         $search = trim((string) request()->query('q', ''));
         $status = (string) request()->query('status', '');
+        $paymentStatus = (string) request()->query('payment_status', '');
         if ($search !== '') {
             $workOrders->where(function ($query) use ($search): void {
                 $query->where('wo_number', 'like', "%{$search}%")
@@ -44,11 +45,17 @@ class WorkOrderController extends Controller
         } else {
             $status = '';
         }
+        if (in_array($paymentStatus, ['paid', 'unpaid'], true)) {
+            $workOrders->where('payment_status', $paymentStatus);
+        } else {
+            $paymentStatus = '';
+        }
 
         return view('work-orders.index', [
             'workOrders' => $workOrders->paginate(15)->withQueryString(),
             'search' => $search,
             'status' => $status,
+            'paymentStatus' => $paymentStatus,
         ]);
     }
 
