@@ -1,13 +1,13 @@
 @extends('layouts.app')
 @section('title', 'Detail Work Order')
 @section('content')
-<div class="actions" style="justify-content:space-between;margin-bottom:16px"><h1>{{ $workOrder->wo_number }}</h1><a class="button" href="{{ route('work-orders.index') }}">Kembali ke daftar</a></div>
+<div class="actions" style="justify-content:space-between;margin-bottom:16px"><h1>{{ $workOrder->wo_number }}</h1><div class="actions"><a class="button primary" href="{{ route('work-orders.note', $workOrder) }}">Cetak nota</a><a class="button" href="{{ route('work-orders.index') }}">Kembali ke daftar</a></div></div>
 <div class="card" style="margin-bottom:18px">
     @if ($workOrder->status === 'selesai' && $workOrder->payment_status === 'unpaid' && in_array(auth()->user()->role, ['admin', 'kasir'], true))
         <div class="card" style="margin-bottom:14px;padding:14px;background:#f8fafb">
             <form method="POST" action="{{ route('work-orders.payments.cash', $workOrder) }}" class="actions" style="align-items:end;gap:10px">
                 @csrf
-                <div style="width:220px"><label for="paid_amount">Uang diterima (tunai)</label><input id="paid_amount" name="paid_amount" type="number" min="{{ $workOrder->grand_total }}" step="0.01" value="{{ old('paid_amount', $workOrder->grand_total) }}" required></div>
+                <div style="width:220px"><label for="paid_amount">Uang diterima (Rp)</label><input id="paid_amount" name="paid_amount" type="text" inputmode="numeric" autocomplete="off" data-rupiah-input data-cash-amount data-cash-total="{{ (int) $workOrder->grand_total }}" value="{{ old('paid_amount', number_format((float) $workOrder->grand_total, 0, ',', '.')) }}" required><output class="cash-change" data-cash-change aria-live="polite"></output></div>
                 <span class="muted">Total tagihan Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</span>
                 <button class="primary" type="submit">Catat pembayaran</button>
             </form>

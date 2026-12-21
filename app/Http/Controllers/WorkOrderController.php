@@ -200,12 +200,28 @@ class WorkOrderController extends Controller
         return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem', 'payments', 'statusHistories.changedBy'])]);
     }
 
+    public function note(WorkOrder $workOrder): View
+    {
+        $this->authorizeWorkOrder($workOrder);
+        $workOrder->load(['vehicle', 'mechanic', 'items.catalogItem', 'payments']);
+        $payment = $workOrder->payments->firstWhere('status', 'paid');
+
+        return view('work-orders.print', [
+            'workOrder' => $workOrder,
+            'payment' => $payment,
+            'documentType' => $payment ? 'receipt' : 'invoice',
+        ]);
+    }
+
     public function payCash(Request $request, WorkOrder $workOrder): RedirectResponse
     {
+        $rawPaidAmount = trim((string) $request->input('paid_amount', ''));
+        $normalizedPaidAmount = str_replace(['.', ' '], '', $rawPaidAmount);
+        $request->merge(['paid_amount' => $normalizedPaidAmount]);
         $data = $request->validate([
-            'paid_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+            'paid_amount' => ['required', 'integer', 'min:0', 'max:999999999999'],
         ]);
-        $paidCents = (int) round((float) $data['paid_amount'] * 100);
+        $paidCents = (int) $data['paid_amount'] * 100;
 
         $result = DB::transaction(function () use ($workOrder, $paidCents): array {
             $lockedWorkOrder = WorkOrder::whereKey($workOrder->getKey())->lockForUpdate()->firstOrFail();

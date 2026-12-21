@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\MechanicController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
     $user = request()->user();
@@ -37,9 +38,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('work-orders.create');
         Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('work-orders.store');
         Route::post('/work-orders/{workOrder}/payments/cash', [WorkOrderController::class, 'payCash'])->name('work-orders.payments.cash');
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     });
     Route::middleware('role:admin,kasir,mekanik')->group(function (): void {
         Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');
+        Route::get('/work-orders/{workOrder}/note', [WorkOrderController::class, 'note'])->name('work-orders.note');
         Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('work-orders.show');
     });
     Route::middleware('role:admin,kasir,mekanik')->patch('/work-orders/{workOrder}/status', [WorkOrderController::class, 'updateStatus'])->name('work-orders.status');

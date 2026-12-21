@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/servisin-ui.css') }}?v=19">
+    <link rel="stylesheet" href="{{ asset('css/servisin-ui.css') }}?v=21">
 </head>
 <body class="servisin-app">
 <div class="app-shell">
@@ -22,6 +22,9 @@
             <a class="{{ request()->routeIs('admin.dashboard', 'kasir.dashboard', 'mekanik.dashboard') ? 'active' : '' }}" href="{{ route(auth()->user()->role.'.dashboard') }}">Dashboard</a>
             @if (in_array(auth()->user()->role, ['admin', 'kasir', 'mekanik'], true))
                 <a class="{{ request()->routeIs('work-orders.*') ? 'active' : '' }}" href="{{ route('work-orders.index') }}">Work Order</a>
+            @endif
+            @if (in_array(auth()->user()->role, ['admin', 'kasir'], true))
+                <a class="{{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">Laporan</a>
             @endif
             @if (auth()->user()->role === 'admin')
                 <div class="sidebar-label sidebar-label-spaced">DATA BENGKEL</div>
@@ -55,5 +58,26 @@
         </main>
     </div>
 </div>
+<script>
+document.querySelectorAll('[data-cash-amount]').forEach((input) => {
+    const form = input.closest('form');
+    const change = form?.querySelector('[data-cash-change]');
+    const total = Number(input.dataset.cashTotal || 0);
+    const format = (amount) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount);
+    const digits = () => Number(input.value.replace(/\D/g, '') || 0);
+    const update = () => {
+        const value = digits();
+        input.value = value ? format(value) : '';
+        if (!change) return;
+        change.classList.toggle('is-short', value < total);
+        change.textContent = value < total
+            ? `Kurang bayar: Rp ${format(total - value)}`
+            : `Kembalian: Rp ${format(value - total)}`;
+    };
+    input.addEventListener('input', update);
+    form?.addEventListener('submit', () => { input.value = String(digits()); });
+    update();
+});
+</script>
 </body>
 </html>

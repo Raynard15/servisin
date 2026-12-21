@@ -73,8 +73,9 @@
                                 <form method="POST" action="{{ route('work-orders.payments.cash', $workOrder) }}">
                                     @csrf
                                     <label for="paid-amount-{{ $workOrder->id }}">Uang diterima</label>
-                                    <input id="paid-amount-{{ $workOrder->id }}" name="paid_amount" type="number" min="{{ $workOrder->grand_total }}" step="0.01" value="{{ $workOrder->grand_total }}" required>
+                                    <input id="paid-amount-{{ $workOrder->id }}" name="paid_amount" type="text" inputmode="numeric" autocomplete="off" data-rupiah-input data-cash-amount data-cash-total="{{ (int) $workOrder->grand_total }}" value="{{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}" required>
                                     <small>Total tagihan: Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</small>
+                                    <output class="cash-change" data-cash-change aria-live="polite"></output>
                                     <button class="quick-status-button" type="submit">Catat pembayaran</button>
                                 </form>
                             </details>

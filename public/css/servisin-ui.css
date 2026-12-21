@@ -173,8 +173,19 @@ body.servisin-app { margin: 0; background: var(--canvas); color: var(--ink); fon
 .servisin-app .quick-payment form { display: grid; gap: 5px; min-width: 190px; margin-top: 6px; padding: 9px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
 .servisin-app .quick-payment form label, .servisin-app .quick-payment form small { color: var(--muted); font-size: 10px; }
 .servisin-app .quick-payment form input { min-height: 32px; padding: 5px 7px; font-size: 12px; }
+.servisin-app .cash-change { color: #28613a; font-size: 11px; font-weight: 650; }
+.servisin-app .cash-change.is-short { color: #a12828; }
 .servisin-app .quick-payment form button { justify-self: start; margin-top: 2px; }
 .servisin-app .payment-receipt-summary { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.servisin-app .report-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 16px; padding: 14px; }
+.servisin-app .report-filters > div { display: grid; gap: 4px; min-width: 140px; flex: 1 1 140px; }
+.servisin-app .report-filters label { color: var(--muted); font-size: 11px; font-weight: 650; }
+.servisin-app .report-filters input, .servisin-app .report-filters select { min-height: 36px; padding: 6px 8px; }
+.servisin-app .report-filters button { min-height: 36px; }
+.servisin-app .report-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.servisin-app .report-summary .card { display: grid; gap: 8px; padding: 13px; }
+.servisin-app .report-summary span { color: var(--muted); font-size: 11px; }
+.servisin-app .report-summary strong { color: var(--navy); font-size: clamp(15px, 2vw, 21px); overflow-wrap: anywhere; }
 .servisin-app main .attention-card { margin-bottom: 18px; border-radius: 5px; }
 .servisin-app main .attention-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #e8ebee; }
 .servisin-app main .attention-row:first-child { padding-top: 0; }
@@ -279,6 +290,7 @@ body.servisin-login { min-height: 100vh; margin: 0; display: grid; place-items: 
     .servisin-app .page-title-row .button { align-self: flex-start; }
     .servisin-app .pagination { align-items: flex-start; flex-direction: column; }
     .servisin-app .pagination-controls { width: 100%; justify-content: space-between; }
+    .servisin-app .report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     body.servisin-login { padding: 12px; }
     .login-shell { grid-template-columns: 1fr; }
     .login-brand-panel { padding: 23px 20px 17px; }
