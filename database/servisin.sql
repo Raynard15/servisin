@@ -92,6 +92,7 @@ CREATE TABLE `work_orders` (
   `total_part` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
   `grand_total` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
   `mechanic_commission` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  `commission_rate_snapshot` DECIMAL(5,2) NULL DEFAULT NULL,
   `completed_at` TIMESTAMP NULL DEFAULT NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
@@ -189,8 +190,8 @@ INSERT INTO `vehicles` (`id`, `plate_number`, `brand_model`, `vehicle_type`, `ow
 INSERT INTO `catalog_items` (`id`, `code`, `type`, `name`, `unit`, `cost_price`, `selling_price`, `stock`, `min_stock`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'SRV-OLI', 'service', 'Ganti Oli', 'jasa', 0.00, 25000.00, 0, 0, 1, NOW(), NOW()),
 (2, 'PRT-OLI10W40', 'part', 'Oli Mesin 10W-40', 'botol', 45000.00, 60000.00, 20, 5, 1, NOW(), NOW());
-INSERT INTO `work_orders` (`id`, `wo_number`, `vehicle_id`, `mechanic_id`, `cashier_id`, `complaint`, `odometer`, `status`, `payment_status`, `total_service`, `total_part`, `grand_total`, `mechanic_commission`, `created_at`, `updated_at`) VALUES
-(1, 'WO-DEMO-0001', 1, 1, 2, 'Servis berkala dan ganti oli', 12500, 'antre', 'unpaid', 25000.00, 60000.00, 85000.00, 5000.00, NOW(), NOW());
+INSERT INTO `work_orders` (`id`, `wo_number`, `vehicle_id`, `mechanic_id`, `cashier_id`, `complaint`, `odometer`, `status`, `payment_status`, `total_service`, `total_part`, `grand_total`, `mechanic_commission`, `commission_rate_snapshot`, `created_at`, `updated_at`) VALUES
+(1, 'WO-DEMO-0001', 1, 1, 2, 'Servis berkala dan ganti oli', 12500, 'antre', 'unpaid', 25000.00, 60000.00, 85000.00, 0.00, NULL, NOW(), NOW());
 INSERT INTO `work_order_items` (`work_order_id`, `catalog_item_id`, `item_type`, `qty`, `unit_price`, `cost_price_snapshot`, `subtotal`, `created_at`, `updated_at`) VALUES
 (1, 1, 'service', 1, 25000.00, 0.00, 25000.00, NOW(), NOW()),
 (1, 2, 'part', 1, 60000.00, 45000.00, 60000.00, NOW(), NOW());
@@ -211,4 +212,5 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('2026_12_07_000007_create_cache_and_jobs_tables', 1),
 ('2026_12_13_000001_add_unique_user_id_to_mechanics_table', 2),
 ('2026_12_15_000001_create_work_order_status_histories_table', 3),
-('2026_12_20_000001_create_inventory_movements_table', 4);
+('2026_12_20_000001_create_inventory_movements_table', 4),
+('2026_12_21_000001_add_commission_rate_snapshot_to_work_orders_table', 5);

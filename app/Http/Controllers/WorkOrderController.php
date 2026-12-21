@@ -10,6 +10,7 @@ use App\Models\Vehicle;
 use App\Models\WorkOrder;
 use App\Models\WorkOrderStatusHistory;
 use App\Services\InventoryWorkOrderSynchronizer;
+use App\Services\MechanicCommissionCalculator;
 use App\Services\PartServiceMatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -263,9 +264,28 @@ class WorkOrderController extends Controller
             if ($stockError !== null) return ['result' => 'stock_error', 'message' => $stockError];
 
             $previousStatus = $lockedWorkOrder->status;
+            $commissionUpdates = [];
+            if ($data['status'] === 'selesai') {
+                $mechanic = $lockedWorkOrder->mechanic_id
+                    ? Mechanic::whereKey($lockedWorkOrder->mechanic_id)->lockForUpdate()->first()
+                    : null;
+                $rate = $mechanic?->commission_rate;
+                $serviceTotalCents = (int) round((float) $lockedWorkOrder->total_service * 100);
+                $commissionCents = $mechanic
+                    ? app(MechanicCommissionCalculator::class)->calculateCents($serviceTotalCents, $rate)
+                    : 0;
+                $commissionUpdates = [
+                    'commission_rate_snapshot' => $rate !== null ? number_format((float) $rate, 2, '.', '') : null,
+                    'mechanic_commission' => number_format($commissionCents / 100, 2, '.', ''),
+                ];
+            } elseif ($lockedWorkOrder->status === 'selesai') {
+                $commissionUpdates = ['commission_rate_snapshot' => null, 'mechanic_commission' => '0.00'];
+            }
+
             $lockedWorkOrder->update([
                 'status' => $data['status'],
                 'completed_at' => $data['status'] === 'selesai' ? now() : null,
+                ...$commissionUpdates,
             ]);
             WorkOrderStatusHistory::create([
                 'work_order_id' => $lockedWorkOrder->id,

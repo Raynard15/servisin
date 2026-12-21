@@ -19,7 +19,7 @@ Status diperiksa dari source code dan riwayat Git pada 21 Desember 2026. Branch 
 
 ## Belum selesai / ditangani rekan tim
 
-13. [ ] Komisi mekanik otomatis — tarif komisi tersedia di profil mekanik, tetapi perhitungan otomatis setelah WO selesai belum dibuat. Bagian ini ditangani rekan tim.
+13. [x] Komisi mekanik otomatis — saat WO selesai, komisi dihitung dari total jasa menggunakan tarif profil mekanik dan snapshot tarif tersimpan di WO. Jika WO dikoreksi keluar dari status selesai, nominal dan snapshot komisi direset. Komisi tampil pada detail WO.
 14. [ ] Laporan, rekap, dan struk/invoice — belum tersedia; bagian ini ditangani rekan tim.
 15. [~] Pengujian alur lengkap dan persiapan rilis — feature test untuk beberapa alur login, WO, status, mekanik, dan stok tersedia. Test suite belum berhasil dijalankan di lingkungan ini karena PHPUnit berhenti pada bootstrap `vendor/autoload.php`. Perubahan lokal terbaru juga belum diverifikasi dengan test suite.
 
@@ -32,7 +32,7 @@ Status diperiksa dari source code dan riwayat Git pada 21 Desember 2026. Branch 
 
 ## Catatan kolaborasi dan tindak lanjut
 
-- Komisi serta laporan/rekap/struk menjadi bagian rekan tim. Nama rekan belum dicantumkan di dokumen; tambahkan saat menyiapkan commit yang memberi kredit kepadanya.
+- Laporan, rekap, dan struk menjadi bagian rekan tim. Nama rekan belum dicantumkan di dokumen; tambahkan saat menyiapkan commit yang memberi kredit kepadanya.
 - Perubahan lokal perlu ditinjau lalu dibuat commit dan di-push ke `main` sesuai rencana pemilik proyek.
 - Jalankan kembali seluruh test suite setelah masalah bootstrap PHPUnit diperbaiki.
 - Selaraskan README dengan fitur terbaru sebelum persiapan rilis.

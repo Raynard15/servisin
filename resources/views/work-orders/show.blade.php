@@ -45,6 +45,17 @@
         <div><span class="muted">Kasir</span><br>{{ $workOrder->cashier?->name ?: '—' }}</div>
         <div><span class="muted">Odometer</span><br>{{ $workOrder->odometer ?? '—' }}</div>
         <div><span class="muted">Keluhan</span><br>{{ $workOrder->complaint ?: '—' }}</div>
+        <div>
+            <span class="muted">Komisi mekanik</span><br>
+            @if (! $workOrder->mechanic)
+                Tidak ada mekanik
+            @elseif ($workOrder->status === 'selesai')
+                Rp {{ number_format((float) $workOrder->mechanic_commission, 0, ',', '.') }}
+                <br><small class="muted">@if ($workOrder->commission_rate_snapshot !== null)Tarif {{ number_format((float) $workOrder->commission_rate_snapshot, 2, ',', '.') }}% saat selesai.@else Snapshot tarif belum tersedia untuk WO lama.@endif</small>
+            @else
+                Belum dihitung<br><small class="muted">Tarif saat ini {{ number_format((float) $workOrder->mechanic->commission_rate, 2, ',', '.') }}%.</small>
+            @endif
+        </div>
     </div>
 </div>
 <div class="card table-wrap"><table><thead><tr><th>Item</th><th>Jenis</th><th>Jumlah WO</th><th>Stok inventory saat ini</th><th>Harga satuan</th><th>Subtotal</th></tr></thead><tbody>

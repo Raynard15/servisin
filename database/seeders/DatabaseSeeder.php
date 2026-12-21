@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $vehicle = Vehicle::updateOrCreate(['plate_number' => 'B 1234 SVC'], ['brand_model' => 'Honda Vario 160', 'vehicle_type' => 'motor', 'owner_name' => 'Pelanggan Demo', 'owner_phone' => '081234567899']);
-        $order = WorkOrder::updateOrCreate(['wo_number' => 'WO-DEMO-0001'], ['vehicle_id' => $vehicle->id, 'mechanic_id' => $mechanicA->id, 'cashier_id' => $cashier->id, 'complaint' => 'Servis berkala dan ganti oli', 'odometer' => 12500, 'status' => 'antre', 'payment_status' => 'unpaid', 'total_service' => 25000, 'total_part' => 60000, 'grand_total' => 85000, 'mechanic_commission' => 5000]);
+        $order = WorkOrder::updateOrCreate(['wo_number' => 'WO-DEMO-0001'], ['vehicle_id' => $vehicle->id, 'mechanic_id' => $mechanicA->id, 'cashier_id' => $cashier->id, 'complaint' => 'Servis berkala dan ganti oli', 'odometer' => 12500, 'status' => 'antre', 'payment_status' => 'unpaid', 'total_service' => 25000, 'total_part' => 60000, 'grand_total' => 85000, 'mechanic_commission' => 0, 'commission_rate_snapshot' => null]);
         WorkOrderItem::updateOrCreate(['work_order_id' => $order->id, 'catalog_item_id' => $service->id], ['item_type' => 'service', 'qty' => 1, 'unit_price' => 25000, 'cost_price_snapshot' => 0, 'subtotal' => 25000]);
         WorkOrderItem::updateOrCreate(['work_order_id' => $order->id, 'catalog_item_id' => $part->id], ['item_type' => 'part', 'qty' => 1, 'unit_price' => 60000, 'cost_price_snapshot' => 45000, 'subtotal' => 60000]);
     }
