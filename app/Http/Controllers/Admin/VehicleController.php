@@ -11,7 +11,21 @@ use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
-    public function index(): View { return view('admin.vehicles.index', ['vehicles' => Vehicle::orderBy('plate_number')->paginate(15)]); }
+    public function index(): View
+    {
+        $search = trim((string) request()->query('q', ''));
+        $vehicles = Vehicle::when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+            $query->where('plate_number', 'like', "%{$search}%")
+                ->orWhere('brand_model', 'like', "%{$search}%")
+                ->orWhere('owner_name', 'like', "%{$search}%")
+                ->orWhere('owner_phone', 'like', "%{$search}%");
+        }))
+            ->orderBy('plate_number')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.vehicles.index', compact('vehicles', 'search'));
+    }
     public function create(): View { return view('admin.vehicles.form', ['vehicle' => new Vehicle()]); }
     public function store(Request $request): RedirectResponse { $vehicle = Vehicle::create($this->validated($request)); return redirect()->route('admin.vehicles.edit', $vehicle)->with('status', 'Data kendaraan berhasil ditambahkan.'); }
     public function edit(Vehicle $vehicle): View { return view('admin.vehicles.form', ['vehicle' => $vehicle]); }

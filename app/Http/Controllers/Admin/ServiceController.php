@@ -13,7 +13,17 @@ class ServiceController extends Controller
 {
     public function index(): View
     {
-        return view('admin.services.index', ['services' => CatalogItem::where('type', 'service')->orderBy('name')->paginate(15)]);
+        $search = trim((string) request()->query('q', ''));
+        $services = CatalogItem::where('type', 'service')
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%");
+            }))
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.services.index', compact('services', 'search'));
     }
 
     public function create(): View

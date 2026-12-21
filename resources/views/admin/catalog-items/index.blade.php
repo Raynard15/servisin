@@ -1,7 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Inventory Jasa dan Sparepart')
 @section('content')
-<div class="actions" style="justify-content:space-between;margin-bottom:16px"><h1>Inventory Jasa dan Sparepart</h1><a class="button primary" href="{{ route('admin.catalog-items.create') }}">Tambah item</a></div>
+<div class="page-title-row">
+    <h1>Inventory Sparepart</h1>
+    <div class="actions" style="gap:8px">
+        <form method="GET" action="{{ route('admin.catalog-items.index') }}">
+            <label for="part-search" class="sr-only">Cari sparepart</label>
+            <input id="part-search" type="search" name="q" value="{{ $search }}" placeholder="Cari sparepart..." aria-label="Cari sparepart berdasarkan nama atau kode" style="width:190px;max-width:30vw;min-height:38px">
+        </form>
+        <a class="button primary" href="{{ route('admin.catalog-items.create') }}">Tambah item</a>
+    </div>
+</div>
 <div class="card table-wrap"><table><thead><tr><th>Kode</th><th>Jenis</th><th>Nama</th><th>Harga jual</th><th>Stok</th><th>Status</th><th></th></tr></thead><tbody>
 @forelse ($items as $item)
 <tr>
@@ -13,6 +22,6 @@
     <td>{{ $item->is_active ? 'Aktif' : 'Nonaktif' }}</td>
     <td>@if ($item->type === 'part')<a href="{{ route('admin.catalog-items.stock', $item) }}">Kelola stok</a>@else<a href="{{ route('admin.catalog-items.edit', $item) }}">Edit</a>@endif</td>
 </tr>
-@empty <tr><td colspan="7" class="muted">Belum ada item inventory.</td></tr> @endforelse
+@empty <tr><td colspan="7" class="muted">{{ $search !== '' ? 'Sparepart tidak ditemukan.' : 'Belum ada item inventory.' }}</td></tr> @endforelse
 </tbody></table>{{ $items->links('components.pagination') }}</div>
 @endsection

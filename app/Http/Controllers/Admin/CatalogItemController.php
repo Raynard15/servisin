@@ -13,7 +13,20 @@ use Illuminate\View\View;
 
 class CatalogItemController extends Controller
 {
-    public function index(): View { return view('admin.catalog-items.index', ['items' => CatalogItem::where('type', 'part')->orderBy('name')->paginate(15)]); }
+    public function index(): View
+    {
+        $search = trim((string) request()->query('q', ''));
+        $items = CatalogItem::where('type', 'part')
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%");
+            }))
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.catalog-items.index', compact('items', 'search'));
+    }
     public function create(): View { return view('admin.catalog-items.form', ['item' => new CatalogItem()]); }
     public function store(Request $request): RedirectResponse
     {

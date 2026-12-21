@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\CatalogItem;
 use App\Models\Mechanic;
 use App\Models\InventoryMovement;
+use App\Models\Payment;
 use App\Models\Vehicle;
 use App\Models\WorkOrder;
 use App\Models\WorkOrderStatusHistory;
 use App\Services\InventoryWorkOrderSynchronizer;
+use App\Services\PartServiceMatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,15 +25,52 @@ class WorkOrderController extends Controller
         app(InventoryWorkOrderSynchronizer::class)->sync(null, 'Status diselaraskan otomatis dengan stok inventory saat daftar WO dibuka.');
         $workOrders = WorkOrder::with(['vehicle', 'mechanic'])->latest();
         if (request()->user()->role === 'mekanik') $workOrders->where('mechanic_id', request()->user()->mechanicProfile?->id ?? 0);
-        return view('work-orders.index', ['workOrders' => $workOrders->paginate(15)]);
+        $search = trim((string) request()->query('q', ''));
+        $status = (string) request()->query('status', '');
+        if ($search !== '') {
+            $workOrders->where(function ($query) use ($search): void {
+                $query->where('wo_number', 'like', "%{$search}%")
+                    ->orWhereHas('vehicle', function ($query) use ($search): void {
+                        $query->where('plate_number', 'like', "%{$search}%")
+                            ->orWhere('brand_model', 'like', "%{$search}%")
+                            ->orWhere('owner_name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('mechanic', fn ($query) => $query->where('name', 'like', "%{$search}%"));
+            });
+        }
+        if (in_array($status, ['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'], true)) {
+            $workOrders->where('status', $status);
+        } else {
+            $status = '';
+        }
+
+        return view('work-orders.index', [
+            'workOrders' => $workOrders->paginate(15)->withQueryString(),
+            'search' => $search,
+            'status' => $status,
+        ]);
     }
 
     public function create(): View
     {
+        $catalogItems = CatalogItem::where('is_active', true)->orderBy('type')->orderBy('name')->get();
+        $parts = $catalogItems->where('type', 'part');
+        $services = $catalogItems->where('type', 'service');
+        $matcher = app(PartServiceMatcher::class);
+        $automaticServiceMap = $parts->mapWithKeys(fn (CatalogItem $part): array => [
+            $part->id => $matcher->servicesForParts(collect([$part]), $services)
+                ->map(fn (CatalogItem $service): array => [
+                    'id' => $service->id,
+                    'label' => "{$service->code} — {$service->name} (Jasa, Rp ".number_format((float) $service->selling_price, 0, ',', '.').')',
+                    'price' => (float) $service->selling_price,
+                ])->all(),
+        ]);
+
         return view('work-orders.create', [
             'vehicles' => Vehicle::orderBy('plate_number')->get(),
             'mechanics' => Mechanic::where('is_active', true)->orderBy('name')->get(),
-            'catalogItems' => CatalogItem::where('is_active', true)->orderBy('type')->orderBy('name')->get(),
+            'catalogItems' => $catalogItems,
+            'automaticServiceMap' => $automaticServiceMap,
         ]);
     }
 
@@ -61,6 +100,16 @@ class WorkOrderController extends Controller
 
         if ($catalogItems->count() !== $requestedItems->count()) {
             return back()->withErrors(['items' => 'Salah satu item inventory tidak aktif atau tidak ditemukan.'])->withInput();
+        }
+
+        $selectedParts = $catalogItems->where('type', 'part');
+        $availableServices = CatalogItem::where('type', 'service')->where('is_active', true)->orderBy('id')->get();
+        $automaticServices = app(PartServiceMatcher::class)->servicesForParts($selectedParts, $availableServices);
+        foreach ($automaticServices as $service) {
+            if (! $requestedItems->contains(fn (array $item): bool => (int) $item['catalog_item_id'] === $service->id)) {
+                $requestedItems->push(['catalog_item_id' => $service->id, 'qty' => 1]);
+                $catalogItems->put($service->id, $service);
+            }
         }
 
         $serviceCents = 0;
@@ -140,7 +189,48 @@ class WorkOrderController extends Controller
         $this->authorizeWorkOrder($workOrder);
         app(InventoryWorkOrderSynchronizer::class)->sync(null, 'Status diselaraskan otomatis dengan stok inventory saat detail WO dibuka.');
         $workOrder->refresh();
-        return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem', 'statusHistories.changedBy'])]);
+        return view('work-orders.show', ['workOrder' => $workOrder->load(['vehicle', 'mechanic', 'cashier', 'items.catalogItem', 'payments', 'statusHistories.changedBy'])]);
+    }
+
+    public function payCash(Request $request, WorkOrder $workOrder): RedirectResponse
+    {
+        $data = $request->validate([
+            'paid_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+        ]);
+        $paidCents = (int) round((float) $data['paid_amount'] * 100);
+
+        $result = DB::transaction(function () use ($workOrder, $paidCents): array {
+            $lockedWorkOrder = WorkOrder::whereKey($workOrder->getKey())->lockForUpdate()->firstOrFail();
+            if ($lockedWorkOrder->status !== 'selesai') {
+                return ['error' => 'WO hanya bisa dibayar setelah servis selesai.'];
+            }
+            if ($lockedWorkOrder->payment_status !== 'unpaid'
+                || $lockedWorkOrder->payments()->where('status', 'paid')->exists()) {
+                return ['error' => 'WO ini sudah lunas.'];
+            }
+
+            $dueCents = (int) round((float) $lockedWorkOrder->grand_total * 100);
+            if ($paidCents < $dueCents) {
+                return ['error' => 'Uang diterima belum mencukupi total pembayaran.'];
+            }
+
+            $lockedWorkOrder->payments()->create([
+                'order_id' => 'CASH-'.$lockedWorkOrder->wo_number,
+                'payment_method' => 'cash',
+                'amount' => number_format($dueCents / 100, 2, '.', ''),
+                'paid_amount' => number_format($paidCents / 100, 2, '.', ''),
+                'change_amount' => number_format(($paidCents - $dueCents) / 100, 2, '.', ''),
+                'status' => 'paid',
+                'paid_at' => now(),
+            ]);
+            $lockedWorkOrder->update(['payment_status' => 'paid', 'payment_method' => 'cash']);
+
+            return ['success' => true];
+        });
+
+        if (isset($result['error'])) return back()->withErrors(['payment' => $result['error']]);
+
+        return back()->with('status', 'Pembayaran tunai berhasil dicatat.');
     }
 
     public function updateStatus(Request $request, WorkOrder $workOrder): RedirectResponse
@@ -149,7 +239,7 @@ class WorkOrderController extends Controller
         $isAdmin = $request->user()->role === 'admin';
         $rules = ['status' => ['required', Rule::in(['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'])]];
         if ($isAdmin) {
-            $rules['correction_reason'] = ['required', 'string', 'max:1000'];
+            $rules['correction_reason'] = ['nullable', 'string', 'max:1000'];
         }
         $data = $request->validate($rules);
         $allowed = ['antre' => ['dikerjakan', 'batal'], 'dikerjakan' => ['menunggu_part', 'selesai', 'batal'], 'menunggu_part' => ['dikerjakan', 'batal'], 'selesai' => [], 'batal' => []];
@@ -160,6 +250,9 @@ class WorkOrderController extends Controller
 
             $isNormalTransition = in_array($data['status'], $allowed[$lockedWorkOrder->status] ?? [], true);
             if (! $isAdmin && ! $isNormalTransition) return ['result' => 'invalid'];
+            if ($isAdmin && ! $isNormalTransition && blank($data['correction_reason'] ?? null)) {
+                return ['result' => 'reason_required'];
+            }
 
             $stockError = null;
             if ($data['status'] === 'selesai' && $lockedWorkOrder->status !== 'selesai') {
@@ -185,6 +278,9 @@ class WorkOrderController extends Controller
         });
         if ($result['result'] === 'stock_error') {
             return back()->withErrors(['status' => $result['message']]);
+        }
+        if ($result['result'] === 'reason_required') {
+            return back()->withErrors(['correction_reason' => 'Alasan wajib diisi untuk koreksi di luar alur status normal.']);
         }
         if ($result['result'] !== 'changed') {
             return back()->withErrors(['status' => 'Status tujuan sama dengan status saat ini atau transisi tersebut tidak diizinkan.']);

@@ -1,9 +1,15 @@
 ﻿@extends('layouts.app')
 @section('title', 'Inventory Jasa')
 @section('content')
-<div class="actions" style="justify-content:space-between;margin-bottom:16px">
+<div class="page-title-row">
     <h1>Inventory Jasa</h1>
-    <a class="button primary" href="{{ route('admin.services.create') }}">Tambah jasa</a>
+    <div class="actions" style="gap:8px">
+        <form method="GET" action="{{ route('admin.services.index') }}">
+            <label for="service-search" class="sr-only">Cari jasa</label>
+            <input id="service-search" type="search" name="q" value="{{ $search }}" placeholder="Cari jasa..." aria-label="Cari jasa berdasarkan nama atau kode" style="width:190px;max-width:30vw;min-height:38px">
+        </form>
+        <a class="button primary" href="{{ route('admin.services.create') }}">Tambah jasa</a>
+    </div>
 </div>
 <div class="card table-wrap">
     <table>
@@ -17,7 +23,7 @@
                 <td><a href="{{ route('admin.services.edit', $service) }}">Edit</a></td>
             </tr>
         @empty
-            <tr><td colspan="4" class="muted">Belum ada jasa.</td></tr>
+            <tr><td colspan="4" class="muted">{{ $search !== '' ? 'Jasa tidak ditemukan.' : 'Belum ada jasa.' }}</td></tr>
         @endforelse
         </tbody>
     </table>

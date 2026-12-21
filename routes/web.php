@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:admin,kasir')->group(function (): void {
         Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('work-orders.create');
         Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('work-orders.store');
+        Route::post('/work-orders/{workOrder}/payments/cash', [WorkOrderController::class, 'payCash'])->name('work-orders.payments.cash');
     });
     Route::middleware('role:admin,kasir,mekanik')->group(function (): void {
         Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');

@@ -4,19 +4,24 @@
 <div class="actions" style="justify-content:space-between;margin-bottom:16px"><h1>{{ $workOrder->wo_number }}</h1><a class="button" href="{{ route('work-orders.index') }}">Kembali ke daftar</a></div>
 <div class="card" style="margin-bottom:18px">
     @if ($workOrder->status === 'selesai' && $workOrder->payment_status === 'unpaid' && in_array(auth()->user()->role, ['admin', 'kasir'], true))
-        <div class="actions" style="justify-content:flex-end;margin-bottom:14px">
-            <button class="primary" type="button" disabled title="Fungsi pembayaran akan tersedia pada tahap berikutnya">Bayar (segera hadir)</button>
+        <div class="card" style="margin-bottom:14px;padding:14px;background:#f8fafb">
+            <form method="POST" action="{{ route('work-orders.payments.cash', $workOrder) }}" class="actions" style="align-items:end;gap:10px">
+                @csrf
+                <div style="width:220px"><label for="paid_amount">Uang diterima (tunai)</label><input id="paid_amount" name="paid_amount" type="number" min="{{ $workOrder->grand_total }}" step="0.01" value="{{ old('paid_amount', $workOrder->grand_total) }}" required></div>
+                <span class="muted">Total tagihan Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</span>
+                <button class="primary" type="submit">Catat pembayaran</button>
+            </form>
         </div>
     @endif
     @if (auth()->user()->role === 'admin')
         <div class="attention-row" style="margin-bottom:14px;padding:12px;background:#fff8ef;border:1px solid #f4d7b8;border-radius:8px">
-            <div><strong class="attention-title">Koreksi status admin</strong><div class="attention-caption">Alasan wajib diisi dan akan masuk ke riwayat WO.</div></div>
+            <div><strong class="attention-title">Koreksi status admin</strong><div class="attention-caption">Alasan diperlukan jika status diubah di luar alur normal. Catatan koreksi masuk ke riwayat WO.</div></div>
         </div>
         <form method="POST" action="{{ route('work-orders.status', $workOrder) }}" class="actions" style="margin-bottom:14px">
             @csrf @method('PATCH')
             <label for="admin-status">Status yang benar</label>
             <select id="admin-status" name="status" required>@foreach (['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'] as $statusOption)@if ($statusOption !== $workOrder->status)<option value="{{ $statusOption }}" @selected(old('status') === $statusOption)>{{ str_replace('_', ' ', ucfirst($statusOption)) }}</option>@endif @endforeach</select>
-            <label for="correction_reason">Alasan koreksi</label><textarea id="correction_reason" name="correction_reason" rows="2" required maxlength="1000" style="width:100%;padding:10px;border:1px solid #cbd2dd;border-radius:8px;font:inherit">{{ old('correction_reason') }}</textarea>
+            <label for="correction_reason">Alasan koreksi (wajib untuk perubahan di luar alur normal)</label><textarea id="correction_reason" name="correction_reason" rows="2" maxlength="1000" style="width:100%;padding:10px;border:1px solid #cbd2dd;border-radius:8px;font:inherit">{{ old('correction_reason') }}</textarea>
             <button class="primary" type="submit">Koreksi status</button>
         </form>
     @elseif (in_array(auth()->user()->role, ['kasir', 'mekanik'], true) && !in_array($workOrder->status, ['selesai', 'batal'], true))
@@ -28,7 +33,11 @@
             <button class="primary" type="submit">Simpan status</button>
         </form>
     @endif
-    <div class="actions" style="justify-content:space-between"><strong>Status: {{ str_replace('_', ' ', ucfirst($workOrder->status)) }}</strong><span>Pembayaran: {{ ucfirst($workOrder->payment_status) }}</span></div>
+    <div class="actions" style="justify-content:space-between"><strong>Status: {{ str_replace('_', ' ', ucfirst($workOrder->status)) }}</strong><span class="payment-status {{ $workOrder->payment_status === 'paid' ? 'payment-paid' : 'payment-unpaid' }}">{{ $workOrder->payment_status === 'paid' ? 'Lunas' : 'Belum dibayar' }}</span></div>
+    @php($cashPayment = $workOrder->payments->firstWhere('status', 'paid'))
+    @if ($cashPayment)
+        <div class="payment-receipt-summary">Tunai diterima Rp {{ number_format((float) $cashPayment->paid_amount, 0, ',', '.') }} · Kembalian Rp {{ number_format((float) $cashPayment->change_amount, 0, ',', '.') }}</div>
+    @endif
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px">
         <div><span class="muted">Kendaraan</span><br>{{ $workOrder->vehicle->plate_number }} — {{ $workOrder->vehicle->brand_model }}</div>
         <div><span class="muted">Pemilik</span><br>{{ $workOrder->vehicle->owner_name }}{{ $workOrder->vehicle->owner_phone ? ' · '.$workOrder->vehicle->owner_phone : '' }}</div>
