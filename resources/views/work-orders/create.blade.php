@@ -36,14 +36,14 @@
     <label for="mechanic_id">Mekanik (opsional)</label>
     <select id="mechanic_id" name="mechanic_id"><option value="">Belum ditentukan</option>@foreach ($mechanics as $mechanic)<option value="{{ $mechanic->id }}" @selected((string) old('mechanic_id') === (string) $mechanic->id)>{{ $mechanic->name }}</option>@endforeach</select>
     <label for="complaint">Keluhan pelanggan</label><textarea id="complaint" name="complaint" rows="3" style="width:100%;max-width:560px;padding:10px;border:1px solid #cbd2dd;border-radius:8px;font:inherit">{{ old('complaint') }}</textarea>
-    <label for="odometer">Kilometer kendaraan (opsional)</label><input id="odometer" name="odometer" type="number" min="0" step="1" value="{{ old('odometer') }}">
+    <label for="odometer">Kilometer kendaraan (opsional)</label><input id="odometer" name="odometer" type="text" inputmode="numeric" data-number-format="integer" value="{{ old('odometer') !== null ? number_format((float) old('odometer'), 0, ',', '.') : '' }}">
 
     <h2 style="font-size:1.2rem;margin:26px 0 8px">Jasa dan sparepart</h2>
     <div id="item-rows">
         @foreach (old('items', [['catalog_item_id' => '', 'qty' => 1]]) as $index => $oldItem)
             <div class="item-row" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e9edf2">
-                <div style="flex:1;min-width:240px"><label>Sparepart</label><select class="catalog-select" name="items[{{ $index }}][catalog_item_id]" required><option value="">Pilih sparepart</option>@foreach ($catalogItems->where('type', 'part') as $item)<option value="{{ $item->id }}" data-type="{{ $item->type }}" data-name="{{ $item->name }}" data-price="{{ $item->selling_price }}" @selected((string) ($oldItem['catalog_item_id'] ?? '') === (string) $item->id)>{{ $item->code }} — {{ $item->name }} (stok {{ $item->stock }} {{ $item->unit }}, Rp {{ number_format((float) $item->selling_price, 0, ',', '.') }})</option>@endforeach</select></div>
-                <div style="width:130px"><label>Jumlah</label><input name="items[{{ $index }}][qty]" type="number" min="1" max="100000" value="{{ $oldItem['qty'] ?? 1 }}" required></div>
+                <div style="flex:1;min-width:240px"><label>Sparepart</label><select class="catalog-select" name="items[{{ $index }}][catalog_item_id]" required><option value="">Pilih sparepart</option>@foreach ($catalogItems->where('type', 'part') as $item)<option value="{{ $item->id }}" data-type="{{ $item->type }}" data-name="{{ $item->name }}" data-price="{{ $item->selling_price }}" @selected((string) ($oldItem['catalog_item_id'] ?? '') === (string) $item->id)>{{ $item->code }} — {{ $item->name }} (stok {{ number_format((int) $item->stock, 0, ',', '.') }} {{ $item->unit }}, Rp {{ number_format((float) $item->selling_price, 0, ',', '.') }})</option>@endforeach</select></div>
+                <div style="width:130px"><label>Jumlah</label><input class="item-quantity" name="items[{{ $index }}][qty]" type="text" inputmode="numeric" data-number-format="integer" value="{{ number_format((float) ($oldItem['qty'] ?? 1), 0, ',', '.') }}" required></div>
                 <button class="remove-row" type="button">Hapus</button>
             </div>
         @endforeach
@@ -159,7 +159,7 @@
         const row = document.createElement('div');
         row.className = 'item-row';
         row.style.cssText = 'display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e9edf2';
-        row.innerHTML = `<div style="flex:1;min-width:240px"><label>Sparepart</label><select class="catalog-select" name="items[${nextIndex}][catalog_item_id]" required>${rows.querySelector('.catalog-select').innerHTML}</select></div><div style="width:130px"><label>Jumlah</label><input name="items[${nextIndex}][qty]" type="number" min="1" max="100000" value="1" required></div><button class="remove-row" type="button">Hapus</button>`;
+        row.innerHTML = `<div style="flex:1;min-width:240px"><label>Sparepart</label><select class="catalog-select" name="items[${nextIndex}][catalog_item_id]" required>${rows.querySelector('.catalog-select').innerHTML}</select></div><div style="width:130px"><label>Jumlah</label><input class="item-quantity" name="items[${nextIndex}][qty]" type="text" inputmode="numeric" data-number-format="integer" value="1" required></div><button class="remove-row" type="button">Hapus</button>`;
         rows.appendChild(row);
         nextIndex++;
         return row;
@@ -186,12 +186,12 @@
     function updateWorkOrderTotal() {
         let total = 0;
         rows.querySelectorAll('.catalog-select').forEach(select => {
-            const quantity = Number(select.closest('.item-row').querySelector('input[type="number"]').value) || 0;
+            const quantity = Number(select.closest('.item-row').querySelector('.item-quantity').value.replace(/\D/g, '')) || 0;
             total += (Number(select.selectedOptions[0]?.dataset.price) || 0) * quantity;
         });
         rows.querySelectorAll('.item-row[data-auto-service-id]').forEach(row => {
             const unitPrice = Number(row.querySelector('[data-unit-price]')?.dataset.unitPrice) || 0;
-            const quantity = Number(row.querySelector('input[type="number"]').value) || 0;
+            const quantity = Number(row.querySelector('.item-quantity').value.replace(/\D/g, '')) || 0;
             total += unitPrice * quantity;
         });
         document.getElementById('work-order-total').textContent = `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(total)}`;
@@ -223,9 +223,10 @@
         quantityLabel.textContent = 'Jumlah';
         const quantity = document.createElement('input');
         quantity.name = `items[${nextIndex}][qty]`;
-        quantity.type = 'number';
-        quantity.min = '1';
-        quantity.max = '100000';
+        quantity.type = 'text';
+        quantity.inputMode = 'numeric';
+        quantity.dataset.numberFormat = 'integer';
+        quantity.className = 'item-quantity';
         quantity.value = '1';
         quantity.required = true;
         quantityColumn.append(quantityLabel, quantity);
@@ -240,7 +241,7 @@
         syncAutomaticServices();
     });
     rows.addEventListener('input', event => {
-        if (event.target.matches('input[type="number"]')) updateWorkOrderTotal();
+        if (event.target.matches('.item-quantity')) updateWorkOrderTotal();
     });
     rows.addEventListener('click', event => {
         if (event.target.matches('.remove-row') && rows.querySelectorAll('.item-row').length > 1) {

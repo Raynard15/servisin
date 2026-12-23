@@ -12,6 +12,7 @@ use App\Models\WorkOrderStatusHistory;
 use App\Services\InventoryWorkOrderSynchronizer;
 use App\Services\MechanicCommissionCalculator;
 use App\Services\PartServiceMatcher;
+use App\Support\LocalizedNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +85,15 @@ class WorkOrderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['odometer' => LocalizedNumber::integer($request->input('odometer'))]);
+        if (is_array($items = $request->input('items'))) {
+            foreach ($items as $index => $item) {
+                if (is_array($item) && array_key_exists('qty', $item)) {
+                    $items[$index]['qty'] = LocalizedNumber::integer($item['qty']);
+                }
+            }
+            $request->merge(['items' => $items]);
+        }
         $request->merge(['vehicle_mode' => $request->input('vehicle_mode', 'existing')]);
 
         $data = $request->validate([

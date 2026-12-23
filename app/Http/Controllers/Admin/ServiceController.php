@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CatalogItem;
+use App\Support\LocalizedNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -53,6 +54,7 @@ class ServiceController extends Controller
 
     private function validated(Request $request, ?CatalogItem $service = null): array
     {
+        $request->merge(['selling_price' => LocalizedNumber::decimal($request->input('selling_price'))]);
         $data = $request->validate([
             'code' => ['required', 'string', 'max:255', Rule::unique('catalog_items', 'code')->ignore($service?->id)],
             'name' => ['required', 'string', 'max:255'],

@@ -44,7 +44,7 @@
     <hr class="rule">
     <table class="items"><thead><tr><th>Item</th><th class="price">Jumlah</th></tr></thead><tbody>
     @foreach ($workOrder->items as $line)
-        <tr><td><div class="item-name">{{ $line->catalogItem->name }}</div><div class="item-detail">{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }} · {{ $line->qty }} {{ $line->catalogItem->unit }} × Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</div></td><td class="price">Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>
+        <tr><td><div class="item-name">{{ $line->catalogItem->name }}</div><div class="item-detail">{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }} · {{ number_format((int) $line->qty, 0, ',', '.') }} {{ $line->catalogItem->unit }} × Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</div></td><td class="price">Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>
     @endforeach
     </tbody></table>
     <hr class="rule">

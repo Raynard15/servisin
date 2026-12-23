@@ -22,7 +22,18 @@ class DashboardController extends Controller
             $workOrders->where('mechanic_id', $mechanicId ?? 0);
         }
 
-        $recentWorkOrders = (clone $workOrders)->with(['vehicle', 'mechanic', 'items.catalogItem'])->latest()->take($user->role === 'mekanik' ? 50 : 7)->get();
+        $workOrderStatus = (string) request()->query('status', '');
+        if (! in_array($workOrderStatus, ['antre', 'dikerjakan', 'menunggu_part', 'selesai', 'batal'], true)) {
+            $workOrderStatus = '';
+        }
+
+        $dashboardWorkOrders = (clone $workOrders)
+            ->when($workOrderStatus !== '', fn ($query) => $query->where('status', $workOrderStatus))
+            ->with(['vehicle', 'mechanic', 'items.catalogItem'])
+            ->orderByRaw("CASE WHEN status = 'selesai' THEN 1 ELSE 0 END")
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
         $statusCounts = (clone $workOrders)->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
         $unassignedQuery = WorkOrder::whereNull('mechanic_id')->whereIn('status', ['antre', 'dikerjakan', 'menunggu_part']);
         $unassignedWorkOrderCount = $user->role === 'admin' ? (clone $unassignedQuery)->count() : 0;
@@ -41,14 +52,15 @@ class DashboardController extends Controller
             'waitingCount' => $statusCounts->get('antre', 0),
             'workingCount' => $statusCounts->get('dikerjakan', 0),
             'waitingPartCount' => $statusCounts->get('menunggu_part', 0),
-            'unpaidCount' => (clone $workOrders)->where('payment_status', 'unpaid')->count(),
+            'unpaidCount' => (clone $workOrders)->where('status', 'selesai')->where('payment_status', 'unpaid')->count(),
             'mechanicCount' => Mechanic::where('is_active', true)->count(),
             'vehicleCount' => Vehicle::count(),
             'catalogCount' => CatalogItem::where('is_active', true)->count(),
             'lowStockCount' => CatalogItem::where('type', 'part')->where('is_active', true)->whereColumn('stock', '<=', 'min_stock')->count(),
             'lowStockItems' => CatalogItem::where('type', 'part')->where('is_active', true)
                 ->whereColumn('stock', '<=', 'min_stock')->orderBy('stock')->take(5)->get(),
-            'recentWorkOrders' => $recentWorkOrders,
+            'dashboardWorkOrders' => $dashboardWorkOrders,
+            'workOrderStatus' => $workOrderStatus,
             'unassignedWorkOrderCount' => $unassignedWorkOrderCount,
             'unassignedWorkOrders' => $unassignedWorkOrders,
             'activeMechanics' => $user->role === 'admin'

@@ -7,7 +7,7 @@
         <div class="card" style="margin-bottom:14px;padding:14px;background:#f8fafb">
             <form method="POST" action="{{ route('work-orders.payments.cash', $workOrder) }}" class="actions" style="align-items:end;gap:10px">
                 @csrf
-                <div style="width:220px"><label for="paid_amount">Uang diterima (Rp)</label><input id="paid_amount" name="paid_amount" type="text" inputmode="numeric" autocomplete="off" data-rupiah-input data-cash-amount data-cash-total="{{ (int) $workOrder->grand_total }}" value="{{ old('paid_amount', number_format((float) $workOrder->grand_total, 0, ',', '.')) }}" required><output class="cash-change" data-cash-change aria-live="polite"></output></div>
+                <div style="width:220px"><label for="paid_amount">Uang diterima</label><div class="currency-input"><span aria-hidden="true">Rp</span><input id="paid_amount" name="paid_amount" type="text" inputmode="numeric" autocomplete="off" data-rupiah-input data-cash-amount data-cash-total="{{ (int) $workOrder->grand_total }}" value="{{ old('paid_amount', number_format((float) $workOrder->grand_total, 0, ',', '.')) }}" required></div><output class="cash-change" data-cash-change aria-live="polite"></output></div>
                 <span class="muted">Total tagihan Rp {{ number_format((float) $workOrder->grand_total, 0, ',', '.') }}</span>
                 <button class="primary" type="submit">Catat pembayaran</button>
             </form>
@@ -43,7 +43,7 @@
         <div><span class="muted">Pemilik</span><br>{{ $workOrder->vehicle->owner_name }}{{ $workOrder->vehicle->owner_phone ? ' · '.$workOrder->vehicle->owner_phone : '' }}</div>
         <div><span class="muted">Mekanik</span><br>{{ $workOrder->mechanic?->name ?: 'Belum ditentukan' }}</div>
         <div><span class="muted">Kasir</span><br>{{ $workOrder->cashier?->name ?: '—' }}</div>
-        <div><span class="muted">Odometer</span><br>{{ $workOrder->odometer ?? '—' }}</div>
+        <div><span class="muted">Odometer</span><br>{{ $workOrder->odometer !== null ? number_format((int) $workOrder->odometer, 0, ',', '.') : '—' }} km</div>
         <div><span class="muted">Keluhan</span><br>{{ $workOrder->complaint ?: '—' }}</div>
         <div>
             <span class="muted">Komisi mekanik</span><br>
@@ -59,7 +59,7 @@
     </div>
 </div>
 <div class="card table-wrap"><table><thead><tr><th>Item</th><th>Jenis</th><th>Jumlah WO</th><th>Stok inventory saat ini</th><th>Harga satuan</th><th>Subtotal</th></tr></thead><tbody>
-@foreach ($workOrder->items as $line)<tr><td>{{ $line->catalogItem->code }} — {{ $line->catalogItem->name }}</td><td>{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }}</td><td>{{ $line->qty }} {{ $line->catalogItem->unit }}</td><td>{{ $line->item_type === 'part' ? $line->catalogItem->stock.' '.$line->catalogItem->unit : '—' }}</td><td>Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</td><td>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>@endforeach
+@foreach ($workOrder->items as $line)<tr><td>{{ $line->catalogItem->code }} — {{ $line->catalogItem->name }}</td><td>{{ $line->item_type === 'service' ? 'Jasa' : 'Sparepart' }}</td><td>{{ number_format((int) $line->qty, 0, ',', '.') }} {{ $line->catalogItem->unit }}</td><td>{{ $line->item_type === 'part' ? number_format((int) $line->catalogItem->stock, 0, ',', '.').' '.$line->catalogItem->unit : '—' }}</td><td>Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}</td><td>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</td></tr>@endforeach
 </tbody><tfoot>
 <tr><th colspan="5">Total jasa</th><th>Rp {{ number_format((float) $workOrder->total_service, 0, ',', '.') }}</th></tr>
 <tr><th colspan="5">Total sparepart</th><th>Rp {{ number_format((float) $workOrder->total_part, 0, ',', '.') }}</th></tr>

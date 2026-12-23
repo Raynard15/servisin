@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Mechanic;
 use App\Models\User;
+use App\Support\LocalizedNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -41,6 +42,7 @@ class MechanicController extends Controller
 
     private function validated(Request $request, ?Mechanic $mechanic = null): array
     {
+        $request->merge(['commission_rate' => LocalizedNumber::decimal($request->input('commission_rate'))]);
         return $request->validate([
             'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'mekanik'), Rule::unique('mechanics', 'user_id')->ignore($mechanic?->id)],
             'name' => ['required', 'string', 'max:255'],

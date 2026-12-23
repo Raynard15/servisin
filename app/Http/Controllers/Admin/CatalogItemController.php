@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CatalogItem;
 use App\Services\InventoryWorkOrderSynchronizer;
+use App\Support\LocalizedNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,9 @@ class CatalogItemController extends Controller
     public function index(): View
     {
         $search = trim((string) request()->query('q', ''));
+        $lowStockOnly = request()->boolean('low_stock');
         $items = CatalogItem::where('type', 'part')
+            ->when($lowStockOnly, fn ($query) => $query->where('is_active', true)->whereColumn('stock', '<=', 'min_stock'))
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%");
@@ -25,7 +28,7 @@ class CatalogItemController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.catalog-items.index', compact('items', 'search'));
+        return view('admin.catalog-items.index', compact('items', 'search', 'lowStockOnly'));
     }
     public function create(): View { return view('admin.catalog-items.form', ['item' => new CatalogItem()]); }
     public function store(Request $request): RedirectResponse
@@ -69,6 +72,7 @@ class CatalogItemController extends Controller
     public function moveStock(Request $request, CatalogItem $catalog_item): RedirectResponse
     {
         abort_unless($catalog_item->type === 'part', 404);
+        $request->merge(['quantity' => LocalizedNumber::integer($request->input('quantity'))]);
         $data = $request->validate([
             'type' => ['required', Rule::in(['in', 'out'])],
             'quantity' => ['required', 'integer', 'min:1', 'max:2147483647'],
@@ -107,6 +111,12 @@ class CatalogItemController extends Controller
 
     private function validated(Request $request, ?CatalogItem $item = null): array
     {
+        $request->merge([
+            'cost_price' => LocalizedNumber::decimal($request->input('cost_price')),
+            'selling_price' => LocalizedNumber::decimal($request->input('selling_price')),
+            'stock' => LocalizedNumber::integer($request->input('stock')),
+            'min_stock' => LocalizedNumber::integer($request->input('min_stock')),
+        ]);
         $data = $request->validate([
             'code' => ['required', 'string', 'max:255', Rule::unique('catalog_items', 'code')->ignore($item?->id)],
             'type' => ['required', Rule::in(['service', 'part'])],

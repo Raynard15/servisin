@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/servisin-ui.css') }}?v=21">
+    <link rel="stylesheet" href="{{ asset('css/servisin-ui.css') }}?v=22">
 </head>
 <body class="servisin-app">
 <div class="app-shell">
@@ -58,6 +58,52 @@
         </main>
     </div>
 </div>
+<script>
+(() => {
+    const integerDigits = (value) => value.replace(/\D/g, '');
+    const numberParts = (input) => {
+        const value = input.value.trim();
+        if (input.dataset.numberFormat === 'integer' || input.dataset.numberFormat === 'rupiah') {
+            return { integer: integerDigits(value), fraction: '', hasFraction: false };
+        }
+
+        let integerPart = value;
+        let fractionPart = '';
+        let hasFraction = false;
+        const comma = value.lastIndexOf(',');
+        const dot = value.lastIndexOf('.');
+        if (comma >= 0) {
+            integerPart = value.slice(0, comma);
+            fractionPart = value.slice(comma + 1).replace(/\D/g, '').slice(0, 2);
+            hasFraction = true;
+        } else if (dot >= 0 && !/^\d{1,3}(?:\.\d{3})+$/.test(value)) {
+            integerPart = value.slice(0, dot);
+            fractionPart = value.slice(dot + 1).replace(/\D/g, '').slice(0, 2);
+            hasFraction = true;
+        }
+
+        return { integer: integerDigits(integerPart), fraction: fractionPart, hasFraction };
+    };
+    const groupedInteger = (value) => value ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value)) : '';
+    const displayValue = (input) => {
+        const parts = numberParts(input);
+        const integer = groupedInteger(parts.integer);
+        return integer + (parts.hasFraction ? `,${parts.fraction}` : '');
+    };
+    const canonicalValue = (input) => {
+        const parts = numberParts(input);
+        return parts.integer + (parts.hasFraction ? `.${parts.fraction}` : '');
+    };
+
+    document.querySelectorAll('[data-number-format]').forEach((input) => { input.value = displayValue(input); });
+    document.addEventListener('input', (event) => {
+        if (event.target.matches('[data-number-format]')) event.target.value = displayValue(event.target);
+    });
+    document.addEventListener('submit', (event) => {
+        event.target.querySelectorAll('[data-number-format]').forEach((input) => { input.value = canonicalValue(input); });
+    }, true);
+})();
+</script>
 <script>
 document.querySelectorAll('[data-cash-amount]').forEach((input) => {
     const form = input.closest('form');

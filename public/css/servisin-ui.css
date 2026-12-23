@@ -77,6 +77,10 @@ body.servisin-app { margin: 0; background: var(--canvas); color: var(--ink); fon
 .servisin-app input:not([type=checkbox]), .servisin-app select, .servisin-app textarea { width: 100%; max-width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #c6ced8; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; }
 .servisin-app textarea { min-height: 88px; resize: vertical; }
 .servisin-app input:focus, .servisin-app select:focus, .servisin-app textarea:focus { outline: 2px solid #168f8630; border-color: var(--teal); }
+.servisin-app .currency-input { display: flex; width: 100%; max-width: 100%; min-height: 42px; align-items: stretch; overflow: hidden; border: 1px solid #c6ced8; border-radius: 4px; background: #fff; }
+.servisin-app .currency-input:focus-within { outline: 2px solid #168f8630; border-color: var(--teal); }
+.servisin-app .currency-input > span { display: flex; align-items: center; padding: 0 11px; border-right: 1px solid var(--line); background: #f7f8f9; color: var(--muted); font-size: 13px; font-weight: 650; }
+.servisin-app .currency-input input { width: 100%; max-width: none; min-height: 40px; flex: 1; padding: 8px 11px; border: 0 !important; border-radius: 0; outline: 0 !important; background: transparent; box-shadow: none !important; }
 .servisin-app .check { display: flex; align-items: center; gap: 8px; margin: 16px 0; }
 .servisin-app .check label { margin: 0; }
 .servisin-app input[type=checkbox] { accent-color: var(--teal); }

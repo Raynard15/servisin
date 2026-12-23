@@ -10,7 +10,7 @@
     <label for="name">Nama jasa</label>
     <input id="name" name="name" value="{{ old('name', $service->name) }}" maxlength="255" required>
     <label for="selling_price">Harga jasa</label>
-    <input id="selling_price" name="selling_price" type="number" min="0" step="0.01" value="{{ old('selling_price', $service->selling_price ?? '0.00') }}" required>
+    <div class="currency-input"><span aria-hidden="true">Rp</span><input id="selling_price" name="selling_price" type="text" inputmode="numeric" data-number-format="rupiah" value="{{ number_format((float) old('selling_price', $service->selling_price ?? 0), 0, ',', '.') }}" required></div>
     <div class="actions">
         <button class="primary" type="submit">Simpan</button>
         <a class="button" href="{{ route('admin.services.index') }}">Kembali</a>

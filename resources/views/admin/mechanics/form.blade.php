@@ -11,7 +11,7 @@
     <label for="account_name">Nama akun</label><input id="account_name" name="account_name" value="{{ old('account_name', $mechanic->user?->name) }}" maxlength="255">
     <label for="account_email">Email akun</label><input id="account_email" name="account_email" type="email" value="{{ old('account_email', $mechanic->user?->email) }}" maxlength="255" autocomplete="off">
     <label for="account_password">Password (minimal 8 karakter; kosongkan saat mengedit agar tidak berubah)</label><input id="account_password" name="account_password" type="password" minlength="8" autocomplete="new-password">
-    <label for="commission_rate">Komisi (%)</label><input id="commission_rate" name="commission_rate" type="number" min="0" max="100" step="0.01" value="{{ old('commission_rate', $mechanic->commission_rate ?? '20.00') }}" required>
+    <label for="commission_rate">Komisi (%)</label><input id="commission_rate" name="commission_rate" type="text" inputmode="decimal" data-number-format="decimal" value="{{ number_format((float) old('commission_rate', $mechanic->commission_rate ?? 20), 2, ',', '.') }}" required>
     <div class="check"><input type="hidden" name="is_active" value="0"><input id="is_active" name="is_active" type="checkbox" value="1" @checked((bool) old('is_active', $mechanic->exists ? $mechanic->is_active : true))><label for="is_active">Mekanik aktif</label></div>
     <div class="actions"><button class="primary" type="submit">Simpan</button><a class="button" href="{{ route('admin.mechanics.index') }}">Kembali</a></div>
 </form>
